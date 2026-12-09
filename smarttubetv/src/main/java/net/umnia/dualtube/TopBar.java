@@ -1,6 +1,7 @@
 package net.umnia.dualtube;
 
 import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.Typeface;
@@ -37,11 +38,18 @@ final class TopBar {
     private final ImageView mMic;
     private final TextView mPill;
     private final TextView mAccountName;
+    private final View mAccount;
+    private final View mAccountHolder;
+    private final View mAccountLine; // the white bar the menu's lines get when selected
+    private boolean mAccountSelected;
 
-    private TopBar(ImageView mic, TextView pill, TextView accountName) {
+    private TopBar(ImageView mic, TextView pill, TextView accountName, View account, View accountHolder, View accountLine) {
         mMic = mic;
         mPill = pill;
         mAccountName = accountName;
+        mAccount = account;
+        mAccountHolder = accountHolder;
+        mAccountLine = accountLine;
     }
 
     static TopBar install(ViewGroup title) {
@@ -137,7 +145,15 @@ final class TopBar {
         logoParams.setMarginEnd(dp(context, 54));
         title.addView(logo(context), logoParams);
 
-        return new TopBar(mic, pill, name);
+        View line = new View(context);
+        line.setBackground(rounded(context, LIGHT, 8));
+        line.setVisibility(View.GONE);
+        FrameLayout.LayoutParams lineParams =
+                new FrameLayout.LayoutParams(dp(context, 222), dp(context, 39), Gravity.CENTER_VERTICAL | Gravity.START);
+        lineParams.setMarginStart(dp(context, 16));
+        title.addView(line, 0, lineParams); // behind the picture and the name
+
+        return new TopBar(mic, pill, name, account, holder, line);
     }
 
     /** With the menu open, the search bar makes room and the account shows its name. */
@@ -152,6 +168,30 @@ final class TopBar {
         Account account = MediaServiceManager.instance().getSelectedAccount();
         mAccountName.setText(account != null ? account.getName() : null);
         mAccountName.setVisibility(open ? View.VISIBLE : View.GONE);
+    }
+
+    /** With the menu open, the selected account looks like any other selected line. */
+    void followAccount(boolean menuOpen) {
+        // SmartTube puts a tooltip on the picture, anew with every account; it covers "Search".
+        if (mAccount.getOnFocusChangeListener() != null) {
+            mAccount.setOnFocusChangeListener(null);
+        }
+
+        boolean selected = menuOpen && mAccount.isFocused();
+        if (selected == mAccountSelected) {
+            return;
+        }
+        mAccountSelected = selected;
+
+        mAccountLine.setVisibility(selected ? View.VISIBLE : View.GONE);
+        mAccountName.setTextColor(selected ? DARK : LIGHT);
+
+        // The picture grows when focused, which the menu's lines don't: shrink its holder as much.
+        Resources resources = mAccount.getResources();
+        float zoom = resources.getFraction(androidx.leanback.R.fraction.lb_search_orb_focused_zoom, 1, 1);
+        float scale = selected ? ACCOUNT_SCALE / zoom : ACCOUNT_SCALE;
+        mAccountHolder.animate().scaleX(scale).scaleY(scale)
+                .setDuration(resources.getInteger(androidx.leanback.R.integer.lb_search_orb_scale_duration_ms));
     }
 
     /** Shows the account name only left of [edge], while the menu unrolls. */

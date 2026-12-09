@@ -115,6 +115,7 @@ public final class BrowseChrome {
         root.addView(mSettings, settings);
 
         mSearch = addMenuSearch(root);
+        returnFromAccount(root);
 
         followMenu(root);
     }
@@ -143,6 +144,9 @@ public final class BrowseChrome {
     private void update() {
         boolean menuOpen = isMenuOnScreen();
 
+        if (mTopBar != null) {
+            mTopBar.followAccount(menuOpen);
+        }
         if (menuOpen) {
             keepMenuStill();
             placeSearch();
@@ -318,10 +322,13 @@ public final class BrowseChrome {
         search.setVisibility(View.GONE);
         search.setOnClickListener(v -> SearchPresenter.instance(context).startSearch(null));
         search.setOnKeyListener((v, keyCode, event) -> {
-            if (keyCode != KeyEvent.KEYCODE_DPAD_DOWN || mMenu == null) {
+            // Up from "Search" is the account above it, not the search bar beside it.
+            View target = keyCode == KeyEvent.KEYCODE_DPAD_DOWN ? mMenu
+                    : keyCode == KeyEvent.KEYCODE_DPAD_UP ? root.findViewById(R.id.account_orb) : null;
+            if (target == null || !target.isShown()) {
                 return false;
             }
-            return event.getAction() != KeyEvent.ACTION_DOWN || mMenu.requestFocus();
+            return event.getAction() != KeyEvent.ACTION_DOWN || target.requestFocus();
         });
         // Above the menu, which is raised, without casting a shadow of its own.
         search.setElevation(dp(context, 30));
@@ -333,6 +340,21 @@ public final class BrowseChrome {
         params.topMargin = dp(context, TopBar.HEIGHT_DP);
         dock.addView(search, params);
         return search;
+    }
+
+    /** With the menu open, down from the account goes back to "Search". */
+    private void returnFromAccount(View root) {
+        View account = root.findViewById(R.id.account_orb);
+        if (account == null || mSearch == null) {
+            return;
+        }
+
+        account.setOnKeyListener((v, keyCode, event) -> {
+            if (keyCode != KeyEvent.KEYCODE_DPAD_DOWN || !mSearch.isShown() || mSearch.getAlpha() == 0) {
+                return false;
+            }
+            return event.getAction() != KeyEvent.ACTION_DOWN || mSearch.requestFocus();
+        });
     }
 
     /** "Search" scrolls with the sections, as the line above the first one. */

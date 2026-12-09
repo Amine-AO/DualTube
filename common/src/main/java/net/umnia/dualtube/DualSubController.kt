@@ -24,6 +24,12 @@ class DualSubController : BasePlayerController() {
     private var chosenSource: MediaSubtitle? = null
     private var rows: List<Row> = emptyList()
     private var ownLanguage = false
+    private var controlsFading = false
+
+    private val controlsGone = Runnable {
+        controlsFading = false
+        if (rows.isNotEmpty()) render()
+    }
 
     private val tick = object : Runnable {
         override fun run() {
@@ -57,10 +63,16 @@ class DualSubController : BasePlayerController() {
     }
 
     /**
+     * The lines move up as soon as the controls appear, and come down only once these have faded.
+     *
      * With the arrows busy moving between lines, skipping by seconds is on the timeline,
      * so the controls open there. SmartTube can leave the selector on the last button used.
      */
     override fun onControlsShown(shown: Boolean) {
+        handler.removeCallbacks(controlsGone)
+        controlsFading = !shown
+        if (!shown) handler.postDelayed(controlsGone, CONTROLS_FADE_MS)
+        if (shown && rows.isNotEmpty()) render()
         if (shown && controlsLines()) handler.post { focusTimeline() }
     }
 
@@ -235,7 +247,7 @@ class DualSubController : BasePlayerController() {
         val hidden = settings()?.let { isOn(it) } == false ||
             player.isInPIPMode || player.isSuggestionsShown || isSeekPreviewShown()
         val row = if (hidden) null else visibleRow(rows, player.positionMs)
-        overlay.show(row, raised = player.isOverlayShown)
+        overlay.show(row, raised = player.isOverlayShown || controlsFading)
     }
 
     private fun overlay(): DualSubOverlay? {
@@ -276,5 +288,6 @@ class DualSubController : BasePlayerController() {
         const val TAG = "DualSub"
         const val TICK_MS = 100L
         const val SEEK_NUDGE_MS = 10L
+        const val CONTROLS_FADE_MS = 150L // just over lb_playback_controls_fade_out_ms
     }
 }

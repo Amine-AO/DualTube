@@ -29,7 +29,7 @@ fun buildRows(originals: List<CaptionLine>, translations: List<CaptionLine>, joi
     }
 
     val assigned = assignByMidpoint(groups.map { it.first().startMs }, translated)
-    return groups.mapIndexed { index, group ->
+    val rows = groups.mapIndexed { index, group ->
         Row(
             startMs = group.first().startMs,
             endMs = group.last().endMs,
@@ -37,7 +37,46 @@ fun buildRows(originals: List<CaptionLine>, translations: List<CaptionLine>, joi
             translation = assigned[index].takeIf { it.isNotEmpty() }?.joinToString(" ") { it.text },
         )
     }
+    return joinDisplacedSentences(rows)
 }
+
+/**
+ * When word order differs (German puts verbs last), YouTube's translation can move a
+ * whole sentence into earlier lines and leave a lone "." behind. Those lines are
+ * joined, back to the last one whose translation was already finished.
+ */
+private fun joinDisplacedSentences(rows: List<Row>): List<Row> {
+    val result = mutableListOf<Row>()
+    for (row in rows) {
+        var joined = row
+        // The space before the period is what YouTube leaves where the words were.
+        if (row.translation?.contains(LEFTOVER_PERIOD) == true) {
+            var taken = 0
+            while (taken < MAX_JOINED_BACK && result.isNotEmpty() && continuesInto(result.last(), joined)) {
+                joined = join(result.removeAt(result.lastIndex), joined)
+                taken++
+            }
+        }
+        result += joined.copy(translation = tidy(joined.translation))
+    }
+    return result
+}
+
+private fun tidy(translation: String?): String? =
+    translation?.replace(SPACE_BEFORE_PERIOD, "$1")?.takeUnless { it == "." || it == "。" }
+
+private fun continuesInto(earlier: Row, later: Row): Boolean {
+    val last = earlier.translation?.lastOrNull() ?: return false
+    return last !in SENTENCE_ENDS && last !in ANNOTATION_ENDS &&
+        later.startMs - earlier.endMs <= LONGEST_GAP_MS
+}
+
+private fun join(earlier: Row, later: Row) = Row(
+    startMs = earlier.startMs,
+    endMs = later.endMs,
+    original = "${earlier.original} ${later.original}",
+    translation = listOfNotNull(earlier.translation, later.translation).joinToString(" "),
+)
 
 /** Ends each line where the next one starts, so lines never overlap. */
 fun clipOverlaps(lines: List<CaptionLine>): List<CaptionLine> {
@@ -116,3 +155,8 @@ private const val STRADDLE_MS = 300L
 private const val LAST_LINE_MS = 1_000L
 private const val REPLAY_WINDOW_MS = 1_500L
 private val SENTENCE_ENDS = setOf('.', '?', '!', '…', '。', '？', '！', '؟', '।')
+private val ANNOTATION_ENDS = setOf('*', ')', ']', '♪')
+private val LEFTOVER_PERIOD = Regex("""(^|\s)[.。]$""")
+private val SPACE_BEFORE_PERIOD = Regex("""\s+([.。])$""")
+private const val MAX_JOINED_BACK = 3
+private const val LONGEST_GAP_MS = 5_000L

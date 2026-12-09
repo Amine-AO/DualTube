@@ -3,6 +3,7 @@ package net.umnia.dualtube
 import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException
 import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle
 import com.liskovsoft.sharedutils.mylogger.Log
+import java.io.IOException
 
 /**
  * [problem] explains a missing translation; the original lines still show.
@@ -75,8 +76,9 @@ class DualSubLoader(private val downloader: CaptionDownloader) {
     }
 
     /**
-     * YouTube often answers "too many requests" several times and then delivers, which is
-     * how the player's own translated subtitles get through. So ask again as it does.
+     * YouTube often answers "too many requests" many times and then delivers. SmartTube's
+     * player keeps asking, at most 5 s apart, and that is how its subtitles get through.
+     * So this asks the same way for as long as the video is open.
      */
     private fun fromYouTube(
         source: MediaSubtitle,
@@ -85,7 +87,6 @@ class DualSubLoader(private val downloader: CaptionDownloader) {
         cancelled: () -> Boolean,
     ): List<CaptionLine>? {
         val url = TrackPicker.translationUrl(source, target) ?: return null
-        if (youTubeCooldown.active) return null
         return try {
             retrying(RETRY_WAITS_MS, ::askAgain) {
                 stopIf(cancelled)
@@ -95,7 +96,6 @@ class DualSubLoader(private val downloader: CaptionDownloader) {
             throw e
         } catch (e: InvalidResponseCodeException) {
             Log.e(TAG, "YouTube translation refused: HTTP ${e.responseCode}")
-            if (e.responseCode == TOO_MANY_REQUESTS) youTubeCooldown.start(retryAfter(e))
             null
         } catch (e: Exception) {
             Log.e(TAG, "YouTube translation failed: $e")
@@ -103,13 +103,16 @@ class DualSubLoader(private val downloader: CaptionDownloader) {
         }
     }
 
-    /** Only for "too many requests", and not when YouTube names a longer wait. */
+    /** Like the player: "too many requests" and network trouble are worth another try. */
     private fun askAgain(e: Exception): Boolean {
-        if (e !is InvalidResponseCodeException || e.responseCode != TOO_MANY_REQUESTS) return false
-        val wait = retryAfter(e)
-        if (wait != null && wait * 1000 > RETRY_WAITS_MS.last()) return false
-        Log.d(TAG, "YouTube translation not yet: HTTP 429")
-        return true
+        val again = when (e) {
+            is InvalidResponseCodeException -> e.responseCode == TOO_MANY_REQUESTS || e.responseCode >= 500
+            is CaptionFormatException -> false
+            is IOException -> true
+            else -> false
+        }
+        if (again) Log.d(TAG, "YouTube translation not yet: $e")
+        return again
     }
 
     private fun stopIf(cancelled: () -> Boolean) {
@@ -144,16 +147,12 @@ class DualSubLoader(private val downloader: CaptionDownloader) {
             null
         }
 
-    private fun retryAfter(e: InvalidResponseCodeException): Long? =
-        e.headerFields.entries.firstOrNull { it.key.equals("Retry-After", ignoreCase = true) }
-            ?.value?.firstOrNull()?.toLongOrNull()
-
     private companion object {
         const val TAG = "DualSub"
         const val TOO_MANY_REQUESTS = 429
-        // Nine tries over half a minute; the player needed eight on the TV.
-        val RETRY_WAITS_MS = listOf(1, 2, 3, 4, 5, 5, 5, 5).map { it * 1000L }
-        val youTubeCooldown = Cooldown()
+        const val KEEP_ASKING_MINUTES = 120
+        // The player's waits: 1, 2, 3, 4 s, then every 5 s. Stopped sooner when the video closes.
+        val RETRY_WAITS_MS = listOf(1, 2, 3, 4).map { it * 1000L } + List(KEEP_ASKING_MINUTES * 12) { 5000L }
         val googleCooldown = Cooldown()
     }
 }

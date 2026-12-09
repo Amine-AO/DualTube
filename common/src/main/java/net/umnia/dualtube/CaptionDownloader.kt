@@ -18,10 +18,13 @@ fun decodeCaptions(data: ByteArray): List<CaptionLine> {
     val segments = when {
         start.startsWith("WEBVTT") -> WebVtt.segments(String(data, Charsets.UTF_8))
         start.startsWith("<") -> segmentsOf(SubtitleFileDecoder.decode(TtmlDecoder(), data))
-        else -> throw IOException("Not a caption file (${data.size} bytes)")
+        else -> throw CaptionFormatException("Not a caption file (${data.size} bytes)")
     }
     return captionLines(segments)
 }
+
+/** An answer that arrived but holds no captions; asking again won't change it. */
+class CaptionFormatException(message: String) : IOException(message)
 
 /**
  * Each answer is kept, so a track is asked for once per video. A call makes one request;

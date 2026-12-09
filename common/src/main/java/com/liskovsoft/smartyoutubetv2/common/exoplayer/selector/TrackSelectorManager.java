@@ -595,7 +595,8 @@ public class TrackSelectorManager implements TrackSelectorCallback {
      * Trying to filter languages preferred by the user
      */
     private MediaTrack[][] filterByLanguage(MediaTrack[][] trackGroupList, MediaTrack originTrack) {
-        if (!(originTrack instanceof AudioTrack) || trackGroupList.length <= 2) { // non-translated list has max 2 groups
+        // DUALTUBE: a restored choice is filtered however short the list, or a dub could win
+        if (!(originTrack instanceof AudioTrack) || (trackGroupList.length <= 2 && !originTrack.isSaved)) { // non-translated list has max 2 groups
             return trackGroupList;
         }
 
@@ -609,7 +610,8 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         if (originTrack.isSaved) {
-            resultLanguage = TextUtils.isEmpty(audioLanguage) ? null : audioLanguage; // None/Default selection ("")
+            // DUALTUBE: every video starts in its original audio; a pick in the player lasts for that video
+            resultLanguage = null;
             originLanguage = null; // fallback to the default language
         }
 

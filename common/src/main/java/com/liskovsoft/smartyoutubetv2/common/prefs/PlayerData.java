@@ -389,6 +389,11 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mVideoFormat = format;
                 break;
             case FormatItem.TYPE_AUDIO:
+                // DUALTUBE: a dub is for the video it was picked on, so don't remember it (or its bitrate)
+                String language = format.getLanguage();
+                if (language != null && language.contains("(") && !language.contains("(original)")) {
+                    return;
+                }
                 mAudioFormat = format;
                 break;
             case FormatItem.TYPE_SUBTITLE:

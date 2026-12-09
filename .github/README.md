@@ -30,12 +30,25 @@ of it.
   | --- | --- |
   | Left | Hear the current line again (press again for the one before) |
   | Right | Skip to the next line |
-  | Up | Hide the translation to test yourself, press again to peek |
+  | Up | Swap what is shown to test yourself: with both lines it hides the translation, press again to peek |
   | OK / Down | Open the player controls |
 
 - **Original audio.** No surprise dubbing: you hear the real voices unless you pick another track.
 
-You'll find the subtitle settings under **Captions → Dual subtitles**.
+The settings are all in one place, **Settings → Captions**:
+
+- the video's tracks, or Off;
+- **Translation**: when to translate and into which language;
+- **Show**: both lines, the original only, or the translation only (the original line
+  comes back by itself whenever a video has no translation, so you're never left with a
+  blank screen);
+- **More**: text size, which line goes on top, the arrow keys, "Subtitle details" and
+  SmartTube's own caption style.
+
+"When to translate" is how you keep the request limit away: *Only when ready-made* (the
+default) never waits, *Always* asks YouTube and then Google when there's no ready-made
+track, and *Off* shows the original line only. On a video with no ready-made track, the
+**Translate this video now** row asks for it once.
 
 ## A new look
 
@@ -60,12 +73,13 @@ I redesigned the screens to look and feel like the official YouTube app on TV:
 
 - Translations are free and need no account or key. They come from, in this order: a
   human-made track, the ready-made track YouTube makes for auto-dubbed videos (it's there
-  at once), YouTube's own translation, and Google's web translator as a backup.
+  at once), and, if "When to translate" is *Always* or you ask for it, YouTube's own
+  translation and Google's web translator as a backup.
 - YouTube's own translation is sometimes refused for minutes. After a few seconds the
   original line shows alone and Google's translation fills in; if YouTube's arrives later
   it takes over. Either is saved on the TV for 30 days.
-- Under Captions, "Dual subtitles: what happened" lists what was tried for the current
-  video and what came back, which helps when a translation is slow or missing.
+- Under Captions, "Subtitle details" lists what was tried for the current video and what
+  came back, which helps when a translation is slow or missing.
 - This is a personal project, tested on one TV (Android 12). It may well behave differently
   on yours.
 
@@ -96,8 +110,8 @@ is what I ran into, so you know what to expect.
 - **Tested on one TV** (Android 12, 32-bit) and mostly a couple of videos. Reports of how
   it does elsewhere are welcome.
 
-If a translation is slow or missing, Captions → "Dual subtitles: what happened" lists what
-was tried for the current video and what came back.
+If a translation is slow or missing, Captions → "Subtitle details" lists what was tried for
+the current video and what came back.
 
 ## SmartTube, and please support it
 

@@ -41,6 +41,8 @@ class DualSubLoader(private val downloader: CaptionDownloader) {
         tracks: List<MediaSubtitle>,
         source: MediaSubtitle,
         target: String,
+        mode: TranslationMode,
+        askNow: Boolean,
         cancelled: () -> Boolean,
         early: (LoadedCaptions) -> Unit,
     ): LoadedCaptions {
@@ -59,6 +61,12 @@ class DualSubLoader(private val downloader: CaptionDownloader) {
         }
 
         val rows = buildRows(original, emptyList(), automatic)
+        // Asking for a translation is what gets turned down: only when wanted.
+        val mayAsk = askNow || mode == TranslationMode.ALWAYS
+        if (mode == TranslationMode.OFF && !askNow) {
+            DualSubReport.step("Translation is off: the original line only")
+            return LoadedCaptions(rows)
+        }
         val youTubeName = "$name-to-$target"
         val googleName = "$youTubeName-google"
         if (TrackPicker.humanTranslation(tracks, target) == null) {
@@ -75,6 +83,12 @@ class DualSubLoader(private val downloader: CaptionDownloader) {
                 DualSubReport.step("Using a saved Google translation")
                 return it
             }
+        }
+
+        val hasHuman = TrackPicker.humanTranslation(tracks, target) != null
+        if (!hasHuman && !mayAsk) {
+            DualSubReport.step("No ready-made $target track, and asking is off: use \"Translate this video now\" to ask")
+            return LoadedCaptions(rows)
         }
 
         early(LoadedCaptions(rows))

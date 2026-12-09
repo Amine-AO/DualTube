@@ -3,6 +3,7 @@ package net.umnia.dualtube
 import android.app.Activity
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.style.BackgroundColorSpan
@@ -24,14 +25,43 @@ class DualSubOverlay(val activity: Activity, private val settings: DualSubSettin
         isFocusable = false
     }
 
+    // A short message at the top, where it can't cover the lines (a toast sits at the bottom).
+    private val notice = TextView(activity).apply {
+        setTextColor(Color.WHITE)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, NOTICE_SP)
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(dp(18), dp(8), dp(18), dp(8))
+        background = GradientDrawable().apply {
+            setColor(BACKGROUND_COLOR)
+            cornerRadius = dp(20).toFloat()
+        }
+        visibility = View.GONE
+        isFocusable = false
+    }
+    private val hideNotice = Runnable { notice.visibility = View.GONE }
+
     init {
         val params = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT,
             Gravity.BOTTOM,
         )
-        activity.findViewById<ViewGroup>(android.R.id.content).addView(box, params)
+        val content = activity.findViewById<ViewGroup>(android.R.id.content)
+        content.addView(box, params)
+        content.addView(
+            notice,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL)
+                .apply { topMargin = dp(NOTICE_TOP_DP) },
+        )
         applySettings()
+    }
+
+    /** Shown for a moment at the top of the screen. */
+    fun showNotice(text: String) {
+        notice.text = text
+        notice.visibility = View.VISIBLE
+        notice.removeCallbacks(hideNotice)
+        notice.postDelayed(hideNotice, NOTICE_MS)
     }
 
     fun applySettings() {
@@ -50,8 +80,10 @@ class DualSubOverlay(val activity: Activity, private val settings: DualSubSettin
         setText(original, row.original)
         val translated = row.translation?.takeUnless { it.equals(row.original, ignoreCase = true) }
         setText(translation, translated.orEmpty())
+        val shown = linesToShow(settings.displayMode, settings.flipped, translated != null)
+        original.visibility = if (shown.original) View.VISIBLE else View.GONE
         // Invisible rather than gone: revealing it must not move the original.
-        translation.visibility = if (settings.showTranslation && translated != null) View.VISIBLE else View.INVISIBLE
+        translation.visibility = if (shown.translation) View.VISIBLE else View.INVISIBLE
 
         val bottom = dp(if (raised) RAISED_DP else BOTTOM_DP)
         val params = box.layoutParams as FrameLayout.LayoutParams
@@ -62,6 +94,8 @@ class DualSubOverlay(val activity: Activity, private val settings: DualSubSettin
     }
 
     fun remove() {
+        notice.removeCallbacks(hideNotice)
+        (notice.parent as? ViewGroup)?.removeView(notice)
         (box.parent as? ViewGroup)?.removeView(box)
     }
 
@@ -89,6 +123,9 @@ class DualSubOverlay(val activity: Activity, private val settings: DualSubSettin
         const val TRANSLATION_SP = 20f
         const val BOTTOM_DP = 28
         const val RAISED_DP = 300 // above a two-line video title
+        const val NOTICE_SP = 18f
+        const val NOTICE_TOP_DP = 48
+        const val NOTICE_MS = 2000L
         val TRANSLATION_COLOR = Color.parseColor("#FFE98A")
         val BACKGROUND_COLOR = Color.parseColor("#B3000000")
     }

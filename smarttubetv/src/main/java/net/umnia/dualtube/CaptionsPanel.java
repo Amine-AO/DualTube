@@ -4,6 +4,7 @@ import android.content.Context;
 
 import androidx.leanback.widget.Action;
 
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
@@ -14,8 +15,8 @@ import java.util.List;
 
 /**
  * The captions panel as the official app has it: Off and the tracks, one of them ticked.
- * Translation takes the place of "Auto-translated", and SmartTube's own menu, with the
- * text styles, is behind "Caption style".
+ * Below them what is DualTube's own: Translation, Show and, behind More, Appearance and
+ * Subtitle details. SmartTube's own menu, with the text styles, is behind "Caption style".
  */
 final class CaptionsPanel {
     static void show(Context context, VideoPlayerGlue glue) {
@@ -40,30 +41,41 @@ final class CaptionsPanel {
             }, track.isChosen()), track::isChosen));
         }
 
-        List<DualSubController.Choice> targets = lines.targetChoices();
-        if (!targets.isEmpty()) {
-            String title = context.getString(R.string.dualtube_panel_translate);
-            dialog.appendSingleButton(PanelDecor.add(UiOptionItem.from(title, option -> {
-                for (DualSubController.Choice target : targets) {
-                    dialog.appendSingleSwitch(PanelDecor.choice(UiOptionItem.from(target.getTitle(), chosen -> {
-                        target.select();
-                        PanelDecor.choiceMade();
-                    }, target.isChosen()), target::isChosen));
+        DualSubMenu menu = lines.menu();
+        if (menu != null) {
+            ChoiceStyle style = new ChoiceStyle() {
+                @Override
+                public OptionItem choice(OptionItem item, ChoiceStyle.Chosen chosen) {
+                    return PanelDecor.choice(item, chosen::get);
                 }
-                dialog.showDialog(title);
-            }), null, () -> {
-                for (DualSubController.Choice target : targets) {
-                    if (target.isChosen()) {
-                        return target.getTitle();
-                    }
+
+                @Override
+                public OptionItem withValue(OptionItem item, ChoiceStyle.Value value) {
+                    return PanelDecor.add(item, null, value::get);
                 }
-                return null;
+
+                @Override
+                public void made() {
+                    PanelDecor.choiceMade();
+                }
+            };
+            dialog.appendSingleButton(PanelDecor.add(
+                    UiOptionItem.from(menu.getTranslationTitle(), option -> menu.showTranslation(dialog, style)),
+                    null, menu::translationSummary));
+            dialog.appendSingleButton(PanelDecor.add(
+                    UiOptionItem.from(menu.getDisplayTitle(), option -> menu.showDisplay(dialog, style)),
+                    null, menu::displaySummary));
+            if (menu.canTranslateNow()) {
+                dialog.appendSingleButton(UiOptionItem.from(menu.getTranslateNowTitle(), option -> menu.translateNow()));
+            }
+            dialog.appendSingleButton(UiOptionItem.from(menu.getMoreTitle(), option -> {
+                dialog.appendSingleButton(UiOptionItem.from(menu.getAppearanceTitle(), o -> menu.showAppearance(dialog)));
+                dialog.appendSingleButton(UiOptionItem.from(menu.getDetailsTitle(), o -> menu.showDetails(dialog)));
+                String style2 = context.getString(R.string.dualtube_panel_caption_style);
+                dialog.appendSingleButton(UiOptionItem.from(style2, o -> glue.onActionLongClicked(action)));
+                dialog.showDialog(menu.getMoreTitle());
             }));
         }
-
-        lines.appendMenuEntry(dialog);
-        String style = context.getString(R.string.dualtube_panel_caption_style);
-        dialog.appendSingleButton(UiOptionItem.from(style, option -> glue.onActionLongClicked(action)));
 
         dialog.showDialog(context.getString(R.string.dualtube_player_captions));
     }

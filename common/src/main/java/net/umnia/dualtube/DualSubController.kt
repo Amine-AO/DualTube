@@ -25,6 +25,7 @@ class DualSubController : BasePlayerController() {
     private var rows: List<Row> = emptyList()
     private var ownLanguage = false
     private var controlsFading = false
+    private var askNow = false
 
     private val controlsGone = Runnable {
         controlsFading = false
@@ -41,7 +42,8 @@ class DualSubController : BasePlayerController() {
     override fun onNewVideo(item: Video?) {
         if (item?.videoId != videoId) {
             // The up arrow hides the translation; one slip shouldn't last for every video.
-            settings()?.showTranslation = true
+            settings()?.flipped = false
+            askNow = false
             chosenSource = null
             tracks = emptyList()
             stop()
@@ -94,8 +96,8 @@ class DualSubController : BasePlayerController() {
             KeyEvent.KEYCODE_DPAD_LEFT -> replayTarget(rows, player.positionMs)
             KeyEvent.KEYCODE_DPAD_RIGHT -> nextTarget(rows, player.positionMs)
             KeyEvent.KEYCODE_DPAD_UP -> {
-                settings.showTranslation = !settings.showTranslation
-                context?.let { MessageHelpers.showMessage(it, if (settings.showTranslation) "Translation shown" else "Translation hidden") }
+                settings.flipped = !settings.flipped
+                context?.let { overlay()?.showNotice("Showing: ${DualSubMenu.displayLabel(it, settings.shownMode).lowercase()}") }
                 render()
                 return true
             }
@@ -107,15 +109,18 @@ class DualSubController : BasePlayerController() {
         return true
     }
 
-    /** Called from SmartTube's captions menu. */
+    /** Called from SmartTube's own captions menu. */
     fun appendMenuEntry(dialog: AppDialogPresenter) {
-        val appContext = context ?: return
-        DualSubMenu(
+        menu()?.appendEntries(dialog)
+    }
+
+    /** The pages behind the captions panel. */
+    fun menu(): DualSubMenu? {
+        val appContext = context ?: return null
+        return DualSubMenu(
             appContext,
             DualSubSettings(appContext),
             tracks,
-            chosenSource,
-            onSourceChosen = { chosenSource = it },
             onChanged = {
                 // Changing anything about the lines means wanting to see them.
                 DualSubSettings(appContext).captionsOn = true
@@ -127,7 +132,16 @@ class DualSubController : BasePlayerController() {
                 overlay?.applySettings()
                 if (rows.isNotEmpty()) render()
             },
-        ).appendEntry(dialog)
+            canTranslateNow = {
+                !ownLanguage && rows.isNotEmpty() && rows.none { it.translation != null } &&
+                    DualSubSettings(appContext).translationMode != TranslationMode.ALWAYS
+            },
+            translateNow = {
+                askNow = true
+                DualSubSettings(appContext).captionsOn = true
+                reload()
+            },
+        )
     }
 
     /** One line of a list in the captions panel. */
@@ -156,18 +170,6 @@ class DualSubController : BasePlayerController() {
                 chosenSource = track
                 settings.captionsOn = true
                 settings.ownLanguageOn = true
-                reload()
-            }
-        }
-    }
-
-    /** The languages to translate into, the common ones first. */
-    fun targetChoices(): List<Choice> {
-        val settings = settings() ?: return emptyList()
-        return DualSubMenu.ordered(TrackPicker.targets(tracks)).map { (code, name) ->
-            Choice(name, { code == settings.targetLanguage }) {
-                settings.targetLanguage = code
-                settings.captionsOn = true
                 reload()
             }
         }
@@ -209,7 +211,7 @@ class DualSubController : BasePlayerController() {
                 // Answers twice when the translation takes a while: original lines first.
                 RxHelper.create<LoadedCaptions> { emitter ->
                     val loaded = if (settings.enabled && source != null && !info.isLive) {
-                        loader.load(id, tracks, source, target, emitter::isDisposed) { emitter.onNext(it) }
+                        loader.load(id, tracks, source, target, settings.translationMode, askNow, emitter::isDisposed) { emitter.onNext(it) }
                     } else {
                         LoadedCaptions(emptyList())
                     }
@@ -231,7 +233,7 @@ class DualSubController : BasePlayerController() {
         ownLanguage = loaded.ownLanguage
         Log.d(TAG, "${rows.size} rows ${loaded.problem.orEmpty()}")
         if (rows.isNotEmpty()) {
-            DualSubReport.step("Showing ${rows.size} lines, ${rows.count { it.translation != null }} with a translation, ${rows.count { it.translation == it.original }} the same as the original${loaded.problem?.let { " ($it)" }.orEmpty()}; translation line ${if (settings()?.showTranslation == false) "hidden by the up arrow" else "on"}")
+            DualSubReport.step("Showing ${rows.size} lines, ${rows.count { it.translation != null }} with a translation, ${rows.count { it.translation == it.original }} the same as the original${loaded.problem?.let { " ($it)" }.orEmpty()}; showing ${settings()?.shownMode?.name?.lowercase()?.replace('_', ' ')}${if (settings()?.flipped == true) " (swapped by the up arrow)" else ""}")
         }
         loaded.problem?.let { report(it) }
         handler.removeCallbacks(tick)

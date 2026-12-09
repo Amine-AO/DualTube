@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dualtube_title">Dual subtitles</string>
-    <string name="dualtube_diagnostics">Dual subtitles: what happened</string>
-    <string name="dualtube_enabled">Show dual subtitles</string>
+    <string name="dualtube_diagnostics">Subtitle details</string>
+    <string name="dualtube_translation">Translation</string>
     <string name="dualtube_translate_to">Translate to</string>
-    <string name="dualtube_video_language">Video language</string>
-    <string name="dualtube_automatic">Automatic</string>
+    <string name="dualtube_mode">When to translate</string>
+    <string name="dualtube_mode_ready_made">Only when ready-made (no waiting)</string>
+    <string name="dualtube_mode_always">Always (can take a while)</string>
+    <string name="dualtube_mode_off">Off</string>
+    <string name="dualtube_translate_now">Translate this video now</string>
+    <string name="dualtube_appearance">Appearance</string>
+    <string name="dualtube_more">More</string>
+    <string name="dualtube_display">Show</string>
+    <string name="dualtube_display_both">Both lines</string>
+    <string name="dualtube_display_original">Original only</string>
+    <string name="dualtube_display_translation">Translation only</string>
     <string name="dualtube_text_size">Text size</string>
     <string name="dualtube_translation_on_top">Translation on top</string>
     <string name="dualtube_remote">Arrows control lines (left, right, up)</string>

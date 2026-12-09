@@ -57,9 +57,10 @@ export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
 echo "== Testing"
 ./gradlew :common:testStstableDebugUnitTest --tests 'net.umnia.dualtube.*' --console=plain --quiet
 echo "== Building"
-./gradlew assembleStdualDebug --console=plain --quiet
+# Release, not debug: the debug build logs all web traffic and starts videos far more slowly.
+./gradlew assembleStdualRelease --console=plain --quiet
 
-apk="$(ls -t smarttubetv/build/outputs/apk/stdual/debug/*armeabi-v7a.apk | head -1)"
+apk="$(ls -t smarttubetv/build/outputs/apk/stdual/release/*armeabi-v7a.apk | head -1)"
 echo
 echo "Done: $PWD/$apk"
 echo "To install on the TV (closes DualTube if it is open):"

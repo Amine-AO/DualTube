@@ -167,6 +167,11 @@ android {
             applicationId "org.smarttube.stable"
             targetSdkVersion project.properties.compileSdkVersion
         }
+        stdual { // DUALTUBE
+            applicationId "app.dualtube"
+            targetSdkVersion project.properties.compileSdkVersion
+            matchingFallbacks = ['ststable'] // DUALTUBE: libraries have no stdual flavor
+        }
         stfdroid {
             applicationId "app.smarttube.fdroid"
             minSdkVersion 21

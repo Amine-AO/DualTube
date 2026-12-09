@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string translatable="false" name="app_name">DualTube</string>
+    <string translatable="false" name="browse_title">DualTube</string>
+    <string translatable="false" name="search_authority">app.dualtube</string>
+</resources>

@@ -3,4 +3,9 @@
     <!-- Measured on the official app: no delay, 170 ms. -->
     <integer name="lb_browse_headers_transition_delay">0</integer>
     <integer name="lb_browse_headers_transition_duration">170</integer>
+    <!-- Player controls: the official app's quick fade. -->
+    <integer name="lb_playback_controls_fade_in_ms">150</integer>
+    <integer name="lb_playback_controls_fade_out_ms">120</integer>
+    <integer name="lb_playback_bg_fade_in_ms">150</integer>
+    <integer name="lb_playback_bg_fade_out_ms">120</integer>
 </resources>

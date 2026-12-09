@@ -16,4 +16,10 @@
     <dimen name="browse_headers_vertical_spacing">0dp</dimen>
     <item name="lb_browse_header_unselect_alpha" type="fraction">100%</item>
     <item name="lb_browse_header_select_scale" format="float" type="dimen">1.0</item>
+
+    <!-- Player controls: puts the progress bar where the official app has it. -->
+    <dimen name="lb_playback_transport_control_row_padding_bottom">21dp</dimen>
+    <dimen name="lb_playback_transport_progressbar_active_radius">8dp</dimen>
+    <dimen name="lb_playback_transport_hero_thumbs_width">168dp</dimen>
+    <dimen name="lb_playback_major_fade_translate_y">8dp</dimen>
 </resources>

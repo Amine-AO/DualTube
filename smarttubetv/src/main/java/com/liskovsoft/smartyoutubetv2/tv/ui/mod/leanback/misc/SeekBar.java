@@ -146,6 +146,7 @@ public final class SeekBar extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         final int radius = isFocused() ? mActiveRadius : mBarHeight / 2;
+        net.umnia.dualtube.BarStyle.apply(this, mProgressPaint, mSecondProgressPaint, mBackgroundPaint, mKnobPaint, mProgressRect.right); // DUALTUBE
         canvas.drawRoundRect(mBackgroundRect, radius, radius, mBackgroundPaint);
         if (mSecondProgressRect.right > mSecondProgressRect.left) {
             canvas.drawRoundRect(mSecondProgressRect, radius, radius, mSecondProgressPaint);
@@ -156,7 +157,9 @@ public final class SeekBar extends View {
             canvas.drawRoundRect(rectangle.rect, radius, radius, rectangle.paint);
         }
 
-        canvas.drawCircle(mKnobx, getHeight() / 2, radius, mKnobPaint);
+        if (isFocused()) { // DUALTUBE: no knob until the bar is selected
+            canvas.drawCircle(mKnobx, getHeight() / 2, radius, mKnobPaint);
+        }
     }
 
     /**

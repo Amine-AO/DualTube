@@ -11,6 +11,7 @@ import androidx.leanback.widget.HeaderItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /** The menu's sections as the official app has them: order, two groups and outline icons. */
@@ -25,6 +26,13 @@ public final class MenuItems {
     /** Once only, so that moving sections around afterwards still works. */
     public static void applyOfficialOrder(Context context) {
         SharedPreferences prefs = context.getSharedPreferences("dualtube", Context.MODE_PRIVATE);
+
+        // SmartTube ships with the player's fades switched off.
+        if (!prefs.getBoolean("player_animations", false)) {
+            PlayerTweaksData.instance(context).setUIAnimationsEnabled(true);
+            prefs.edit().putBoolean("player_animations", true).apply();
+        }
+
         if (prefs.getBoolean("sections_ordered", false)) {
             return;
         }

@@ -154,8 +154,8 @@ class DualSubController : BasePlayerController() {
         val overlay = overlay() ?: return
         // SmartTube turns its subtitles back on after dialogs close, so keep hiding them.
         player.showSubtitles(false)
-        // Hidden while browsing suggestions, where they would cover the thumbnails.
-        val hidden = player.isInPIPMode || player.isSuggestionsShown
+        // Hidden while browsing suggestions or seeking, where they would cover the thumbnails.
+        val hidden = player.isInPIPMode || player.isSuggestionsShown || isSeekPreviewShown()
         val row = if (hidden) null else visibleRow(rows, player.positionMs)
         overlay.show(row, raised = player.isOverlayShown)
     }
@@ -178,6 +178,13 @@ class DualSubController : BasePlayerController() {
         // Leanback's view, looked up by name because this module can't see its ids.
         val id = activity.resources.getIdentifier("playback_progress", "id", activity.packageName)
         activity.findViewById<View>(id)?.requestFocus()
+    }
+
+    private fun isSeekPreviewShown(): Boolean {
+        val activity = (player as? Fragment)?.activity ?: return false
+        // By name, like the timeline above.
+        val id = activity.resources.getIdentifier("thumbs_row_wrapper", "id", activity.packageName)
+        return activity.findViewById<View>(id)?.visibility == View.VISIBLE
     }
 
     private fun report(message: String) {

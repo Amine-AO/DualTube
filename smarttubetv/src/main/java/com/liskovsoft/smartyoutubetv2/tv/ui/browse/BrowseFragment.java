@@ -21,6 +21,7 @@ import androidx.leanback.widget.PageRow;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.PresenterSelector;
 import androidx.leanback.widget.TitleHelper;
+import androidx.leanback.widget.TitleViewAdapter;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
@@ -105,6 +106,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         setupEventListeners();
 
+        net.umnia.dualtube.BrowseChrome.install(this, mSectionRowAdapter); // DUALTUBE: top bar and icon rail
+
         prepareEntranceTransition();
 
         mBrowsePresenter.onViewInitialized();
@@ -115,6 +118,18 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             selectSectionItem(video);
         });
         mCrashRestorer.restorePlayback();
+    }
+
+    // DUALTUBE: the top bar stays on every row
+    @Override
+    public void showTitle(boolean show) {
+        super.showTitle(true);
+    }
+
+    // DUALTUBE
+    @Override
+    public void showTitle(int flags) {
+        super.showTitle(TitleViewAdapter.FULL_VIEW_VISIBLE);
     }
 
     @Override

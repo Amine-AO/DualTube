@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cards of the current row: about two and a half across -->
+    <dimen name="dualtube_large_card_width">360dp</dimen>
+    <dimen name="dualtube_large_card_height">202dp</dimen>
+</resources>

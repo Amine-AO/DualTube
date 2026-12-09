@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Row headings as in the official app -->
+    <style name="TextAppearance.Leanback.Row.Header" parent="TextAppearance.Leanback.Header">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">#F1F1F1</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+</resources>

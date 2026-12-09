@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 16:9 video cards, about three across -->
+    <dimen name="card_width">241dp</dimen>
+    <dimen name="card_height">136dp</dimen>
+    <dimen name="grid_item_horizontal_spacing">18dp</dimen>
+
+    <!-- The official app only outlines the selected card: no zoom, no shadow -->
+    <item name="lb_focus_zoom_factor_small" type="fraction">100%</item>
+    <dimen name="lb_material_shadow_focused_z">0dp</dimen>
+
+    <!-- Home screen: first row higher up, and the menu the width of the official one. -->
+    <dimen name="lb_browse_rows_margin_top">105dp</dimen>
+    <dimen name="lb_browse_rows_margin_start">189dp</dimen>
+    <dimen name="lb_browse_headers_width">250dp</dimen>
+    <dimen name="browse_headers_vertical_spacing">0dp</dimen>
+    <item name="lb_browse_header_unselect_alpha" type="fraction">100%</item>
+    <item name="lb_browse_header_select_scale" format="float" type="dimen">1.0</item>
+</resources>

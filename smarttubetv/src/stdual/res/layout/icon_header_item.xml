@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<net.umnia.dualtube.MenuItemView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="15dp">
+
+    <ImageView
+        android:id="@+id/header_icon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:contentDescription="@string/header_icon" />
+
+    <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.HeaderMarqueeTextViewCompat
+        android:id="@+id/header_label"
+        style="@style/TextAppearance.Leanback.Header"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:ellipsize="marquee"
+        android:fontFamily="sans-serif-medium"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:maxWidth="170dp"
+        android:scrollHorizontally="true"
+        android:singleLine="true"
+        android:textSize="15sp" />
+</net.umnia.dualtube.MenuItemView>

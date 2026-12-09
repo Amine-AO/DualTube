@@ -114,6 +114,8 @@ public class VideoCardPresenter extends LongClickPresenter {
         if (contentText != null) {
             contentText.setTextColor(textColor);
         }
+
+        net.umnia.dualtube.CardStyle.apply(view, selected); // DUALTUBE: official YouTube look
     }
 
     @Override

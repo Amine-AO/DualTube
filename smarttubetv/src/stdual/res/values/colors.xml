@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- YouTube's near-black, for the Teal and Dark Grey schemes -->
+    <color name="shelf_background_dark">#0F0F0F</color>
+    <color name="scheme_grey_shelf_background_dark">#0F0F0F</color>
+    <color name="scheme_grey_background_dark">#0F0F0F</color>
+</resources>

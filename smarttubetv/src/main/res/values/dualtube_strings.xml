@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dualtube_library">Library</string>
+    <string name="dualtube_player_channel">Channel</string>
+    <string name="dualtube_player_description">Description</string>
+    <string name="dualtube_player_subscribe">Subscribe</string>
+    <string name="dualtube_player_unsubscribe">Unsubscribe</string>
+    <string name="dualtube_player_notifications">Notifications</string>
+    <string name="dualtube_player_previous">Previous</string>
+    <string name="dualtube_player_next">Next</string>
+    <string name="dualtube_player_like">Like</string>
+    <string name="dualtube_player_dislike">Dislike</string>
+    <string name="dualtube_player_comments">Comments</string>
+    <string name="dualtube_player_chat">Chat</string>
+    <string name="dualtube_player_save">Save</string>
+    <string name="dualtube_player_captions">Captions</string>
+    <string name="dualtube_player_settings">Settings</string>
 </resources>

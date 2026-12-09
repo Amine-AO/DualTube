@@ -145,7 +145,10 @@ public class VideoCardPresenter extends LongClickPresenter {
             cardView.setMute(mCardPreviewType == MainUIData.CARD_PREVIEW_MUTED);
         }
 
-        cardView.setMainImageDimensions(mWidth, mHeight);
+        // DUALTUBE: a card redrawn in its place (new watch progress) keeps its row's bigger size
+        if (!net.umnia.dualtube.FocusedRowPresenter.isLarge(cardView)) {
+            cardView.setMainImageDimensions(mWidth, mHeight);
+        }
 
         if (context instanceof Activity && ((Activity) context).isDestroyed()) {
             // Glide.with(context): IllegalArgumentException: You cannot start a load for a destroyed activity

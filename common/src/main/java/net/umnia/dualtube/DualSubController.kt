@@ -23,6 +23,7 @@ class DualSubController : BasePlayerController() {
     private var tracks: List<MediaSubtitle> = emptyList()
     private var chosenSource: MediaSubtitle? = null
     private var rows: List<Row> = emptyList()
+    private var ownLanguage = false
 
     private val tick = object : Runnable {
         override fun run() {
@@ -100,9 +101,32 @@ class DualSubController : BasePlayerController() {
             tracks,
             chosenSource,
             onSourceChosen = { chosenSource = it },
-            onChanged = { reload() },
+            onChanged = {
+                // Changing anything about the lines means wanting to see them.
+                DualSubSettings(appContext).captionsOn = true
+                reload()
+            },
         ).appendEntry(dialog)
     }
+
+    /** Whether the lines are on, or null if this video has none to show. */
+    fun captionsState(): Boolean? = if (rows.isEmpty()) null else settings()?.let { isOn(it) }
+
+    /** The captions button. False leaves the press to SmartTube's own subtitles. */
+    fun toggleCaptions(): Boolean {
+        val settings = settings() ?: return false
+        if (rows.isEmpty()) return false
+        if (ownLanguage) {
+            settings.ownLanguageOn = !settings.ownLanguageOn
+        } else {
+            settings.captionsOn = !settings.captionsOn
+        }
+        render()
+        return true
+    }
+
+    private fun isOn(settings: DualSubSettings) =
+        if (ownLanguage) settings.ownLanguageOn else settings.captionsOn
 
     private fun reload() {
         val id = videoId ?: return
@@ -134,6 +158,7 @@ class DualSubController : BasePlayerController() {
 
     private fun start(loaded: LoadedCaptions) {
         rows = loaded.rows
+        ownLanguage = loaded.ownLanguage
         Log.d(TAG, "${rows.size} rows ${loaded.problem.orEmpty()}")
         loaded.problem?.let { report(it) }
         if (rows.isNotEmpty()) handler.post(tick)
@@ -155,7 +180,8 @@ class DualSubController : BasePlayerController() {
         // SmartTube turns its subtitles back on after dialogs close, so keep hiding them.
         player.showSubtitles(false)
         // Hidden while browsing suggestions or seeking, where they would cover the thumbnails.
-        val hidden = player.isInPIPMode || player.isSuggestionsShown || isSeekPreviewShown()
+        val hidden = settings()?.let { isOn(it) } == false ||
+            player.isInPIPMode || player.isSuggestionsShown || isSeekPreviewShown()
         val row = if (hidden) null else visibleRow(rows, player.positionMs)
         overlay.show(row, raised = player.isOverlayShown)
     }
@@ -170,7 +196,9 @@ class DualSubController : BasePlayerController() {
 
     private fun settings(): DualSubSettings? = context?.let { DualSubSettings(it) }
 
-    private fun controlsLines(): Boolean = rows.isNotEmpty() && settings()?.remoteControlsLines == true
+    // With the captions off there are no lines to move between, so the arrows seek as usual.
+    private fun controlsLines(): Boolean =
+        rows.isNotEmpty() && settings()?.let { it.remoteControlsLines && isOn(it) } == true
 
     private fun focusTimeline() {
         if (player?.isSuggestionsShown != false) return

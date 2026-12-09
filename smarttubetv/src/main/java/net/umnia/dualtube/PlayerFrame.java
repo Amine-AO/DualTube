@@ -40,6 +40,7 @@ public class PlayerFrame extends View {
     private TextView mName;
     private TextView mDetails;
     private boolean mHiding;
+    private boolean mBrowsing;
 
     public PlayerFrame(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -97,10 +98,30 @@ public class PlayerFrame extends View {
         if (times != null) {
             times.setVisibility(seeking ? INVISIBLE : VISIBLE); // the preview has its own
         }
+        View buttons = row.findViewById(R.id.dualtube_buttons);
+        if (buttons != null) {
+            buttons.setVisibility(seeking ? INVISIBLE : VISIBLE);
+        }
         if (seeking) {
             followKnob(row, preview);
         }
         showTitle(!seeking);
+        hideWhileBrowsing(row);
+    }
+
+    /** As in the official app, the controls make way for the suggestion grid. */
+    private void hideWhileBrowsing(View row) {
+        View controls = row.findViewById(R.id.transport_row);
+        PlaybackView player = PlaybackPresenter.instance(getContext()).getView();
+        if (controls == null || player == null) {
+            return;
+        }
+
+        boolean browsing = player.isSuggestionsShown();
+        if (browsing != mBrowsing) {
+            mBrowsing = browsing;
+            controls.animate().alpha(browsing ? 0f : 1f).setDuration(HIDE_MS);
+        }
     }
 
     private void followKnob(View row, View preview) {

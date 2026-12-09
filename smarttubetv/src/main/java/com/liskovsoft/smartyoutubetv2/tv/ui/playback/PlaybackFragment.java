@@ -108,6 +108,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private ArrayObjectAdapter mRowsAdapter;
     private ListRowPresenter mRowPresenter;
     private VideoCardPresenter mCardPresenter;
+    private VideoCardPresenter mGridCardPresenter; // DUALTUBE
     private ShortsCardPresenter mShortsPresenter;
     private Map<Integer, VideoGroupObjectAdapter> mVideoGroupAdapters;
     private ExoPlayerController mExoPlayerController;
@@ -701,7 +702,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // player controls row
         mRowsAdapter.add(mPlayerGlue.getControlsRow());
 
-        setAdapter(mRowsAdapter);
+        // DUALTUBE: SmartTube keeps filling mRowsAdapter; the screen shows it as a grid
+        setAdapter(new net.umnia.dualtube.SuggestionGrid(getContext(), mRowsAdapter, presenterSelector,
+                mGridCardPresenter, () -> mRowsSupportFragment, this::updatePlayerBackground).getShown());
     }
 
     private void initPresenters() {
@@ -728,6 +731,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mRowPresenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
 
         mCardPresenter = new VideoCardPresenter();
+        mGridCardPresenter = new net.umnia.dualtube.GridCardPresenter(); // DUALTUBE
         mShortsPresenter = new ShortsCardPresenter();
     }
 
@@ -735,6 +739,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         setOnItemViewClickedListener(new ItemViewClickedListener());
         setOnItemViewSelectedListener(new ItemViewSelectedListener());
         mCardPresenter.setOnItemViewLongPressedListener(new ItemViewLongPressedListener());
+        mGridCardPresenter.setOnItemViewLongPressedListener(new ItemViewLongPressedListener()); // DUALTUBE
         mShortsPresenter.setOnItemViewLongPressedListener(new ItemViewLongPressedListener());
     }
 
@@ -1305,6 +1310,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         showOverlay(show);
 
         setPlayerRowIndex(0);
+    }
+
+    // DUALTUBE: for our row of buttons
+    public VideoPlayerGlue getPlayerGlue() {
+        return mPlayerGlue;
     }
 
     @Override

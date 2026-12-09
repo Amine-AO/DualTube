@@ -9,6 +9,16 @@ class DualSubSettings(context: Context) {
         get() = preferences.getBoolean("enabled", true)
         set(value) = preferences.edit().putBoolean("enabled", value).apply()
 
+    /** The player's captions button: off hides both lines without unloading them. */
+    var captionsOn: Boolean
+        get() = preferences.getBoolean("captions_on", true)
+        set(value) = preferences.edit().putBoolean("captions_on", value).apply()
+
+    /** The same button on videos already in your language, where they start off. */
+    var ownLanguageOn: Boolean
+        get() = preferences.getBoolean("own_language_on", false)
+        set(value) = preferences.edit().putBoolean("own_language_on", value).apply()
+
     var targetLanguage: String
         get() = preferences.getString("target", "en") ?: "en"
         set(value) = preferences.edit().putString("target", value).apply()

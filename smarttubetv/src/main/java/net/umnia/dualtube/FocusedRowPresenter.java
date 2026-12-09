@@ -129,6 +129,18 @@ public class FocusedRowPresenter extends CustomListRowPresenter {
         return ((ViewHolder) holder).getGridView();
     }
 
+    /** Whether the card has the current row's size. */
+    public static boolean isLarge(ImageCardView card) {
+        View image = card.getMainImageView();
+        return image != null && image.getLayoutParams() != null
+                && image.getLayoutParams().width == largeWidth(card.getContext());
+    }
+
+    private static int largeWidth(Context context) {
+        return (int) (context.getResources().getDimensionPixelSize(R.dimen.dualtube_large_card_width)
+                * MainUIData.instance(context).getVideoGridScale());
+    }
+
     private static void resize(View card, boolean large) {
         if (!(card instanceof ImageCardView)) {
             return;
@@ -143,7 +155,7 @@ public class FocusedRowPresenter extends CustomListRowPresenter {
         Pair<Integer, Integer> small = GridFragmentHelper.getCardDimensPx(
                 context, R.dimen.card_width, R.dimen.card_height, MainUIData.instance(context).getVideoGridScale());
         float scale = MainUIData.instance(context).getVideoGridScale();
-        int largeWidth = (int) (context.getResources().getDimensionPixelSize(R.dimen.dualtube_large_card_width) * scale);
+        int largeWidth = largeWidth(context);
         int largeHeight = (int) (context.getResources().getDimensionPixelSize(R.dimen.dualtube_large_card_height) * scale);
 
         // Only the usual video cards: Shorts and other card shapes keep their size.

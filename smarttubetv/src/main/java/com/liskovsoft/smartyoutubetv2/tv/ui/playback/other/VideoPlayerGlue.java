@@ -309,6 +309,11 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         }
     }
 
+    // DUALTUBE: for our row of buttons
+    public Action getAction(int buttonId) {
+        return mActions.get(buttonId);
+    }
+
     public int getButtonState(int buttonId) {
         return getActionIndex(mActions.get(buttonId));
     }

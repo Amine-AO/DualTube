@@ -77,7 +77,7 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         cardView.setTitleLinesNum(isCardMultilineTitleEnabled ? 2 : 1);
         cardView.setContentLinesNum(isCardMultilineSubtitleEnabled ? 2 : 1);
-        cardView.enableTextAutoScroll(isCardTextAutoScrollEnabled);
+        cardView.enableTextAutoScroll(false); // DUALTUBE: titles don't scroll sideways
         cardView.setTextScrollSpeed(cardTextScrollSpeed);
         cardView.setFocusable(true);
         cardView.setFocusableInTouchMode(true);
@@ -128,7 +128,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         Context context = cardView.getContext();
 
         cardView.setTitleText(video.getTitle());
-        cardView.setContentText(video.getSecondTitle());
+        cardView.setContentText(net.umnia.dualtube.CardStyle.details(video.getSecondTitle())); // DUALTUBE
         // Count progress that very close to zero. E.g. when user closed video immediately.
         cardView.setProgress(video.percentWatched > 0 && video.percentWatched < 1 ? 1 : Math.round(video.percentWatched));
         cardView.setBadgeText(

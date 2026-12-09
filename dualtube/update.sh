@@ -34,7 +34,7 @@ else
     watched="$(git diff --name-only --diff-filter=M "$base" HEAD)"
     for ours in $(git ls-files smarttubetv/src/stdual/res); do
         resource="${ours#smarttubetv/src/stdual/res/}"
-        watched="$watched smarttubetv/src/main/res/$resource common/src/main/res/$resource"
+        watched="$watched smarttubetv/src/main/res/$resource common/src/main/res/$resource leanback-1.0.0/src/main/res/$resource"
     done
     # shellcheck disable=SC2086
     changed="$(git diff --stat "$base" "refs/tags/$release" -- $watched smarttubetv/src/ststable)"

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Measured on the official app: no delay, 170 ms. -->
+    <integer name="lb_browse_headers_transition_delay">0</integer>
+    <integer name="lb_browse_headers_transition_duration">170</integer>
+</resources>

@@ -3,14 +3,21 @@ package net.umnia.dualtube;
 import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
 import android.text.TextUtils;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.view.ViewParent;
 import android.widget.TextView;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * A video card as the official app draws it: a rounded thumbnail with the text straight
@@ -24,6 +31,26 @@ public final class CardStyle {
     private static final int TITLE_SP = 18;
     private static final int LENGTH_SP = 12;
     private static final int LENGTH_RADIUS_DP = 4;
+
+    // SmartTube separates "channel   views   date" with several spaces; views are a bare number.
+    private static final Pattern VIEWS = Pattern.compile(
+            "(?<=[\\s\\u00A0]{2})\\d+(?:[.,]\\d+)?[kKmMbB]?(?=[\\s\\u00A0]{2}|$)");
+
+    /** Marks the view count with the official app's small triangle. */
+    public static CharSequence details(CharSequence text) {
+        if (text == null) {
+            return null;
+        }
+
+        Matcher views = VIEWS.matcher(text);
+        if (!views.find()) {
+            return text;
+        }
+
+        SpannableStringBuilder marked = new SpannableStringBuilder(text).insert(views.start(), "\u25B7 ");
+        marked.setSpan(new RelativeSizeSpan(1.25f), views.start(), views.start() + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return marked;
+    }
 
     public static void apply(View card, boolean selected) {
         card.setBackgroundColor(Color.TRANSPARENT);
@@ -65,7 +92,21 @@ public final class CardStyle {
         View thumbnail = card.findViewById(R.id.main_image_wrapper);
         if (thumbnail != null && Build.VERSION.SDK_INT >= 23) {
             round(thumbnail, RADIUS_DP);
-            thumbnail.setForeground(selected ? outline(thumbnail) : null);
+            // Drawn by the card, because the thumbnail clips anything outside itself.
+            card.setForeground(selected ? new OutlineDrawable(thumbnail, dp(card, OUTLINE_DP), dp(card, RADIUS_DP)) : null);
+            if (selected) {
+                // Leanback rounds the whole card by clipping it; we round the thumbnail ourselves.
+                card.setClipToOutline(false);
+                letDrawOutside(card);
+            }
+        }
+    }
+
+    /** The frame lies outside the card, which the lists around it would otherwise cut off. */
+    private static void letDrawOutside(View card) {
+        ViewParent parent = card.getParent();
+        for (int level = 0; level < 2 && parent instanceof ViewGroup; level++, parent = parent.getParent()) {
+            ((ViewGroup) parent).setClipChildren(false);
         }
     }
 
@@ -81,14 +122,6 @@ public final class CardStyle {
             }
         });
         view.setClipToOutline(true);
-    }
-
-    private static GradientDrawable outline(View view) {
-        GradientDrawable outline = new GradientDrawable();
-        outline.setColor(Color.TRANSPARENT);
-        outline.setStroke(dp(view, OUTLINE_DP), Color.WHITE);
-        outline.setCornerRadius(dp(view, RADIUS_DP));
-        return outline;
     }
 
     private static int dp(View view, int value) {

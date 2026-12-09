@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the content slides. The menu itself appears in place: BrowseChrome unrolls it. -->
+<transitionSet xmlns:android="http://schemas.android.com/apk/res/android">
+    <changeBounds
+        android:duration="@integer/lb_browse_headers_transition_duration"
+        android:interpolator="@android:interpolator/linear">
+        <targets>
+            <target android:targetId="@id/scale_frame" />
+        </targets>
+    </changeBounds>
+</transitionSet>

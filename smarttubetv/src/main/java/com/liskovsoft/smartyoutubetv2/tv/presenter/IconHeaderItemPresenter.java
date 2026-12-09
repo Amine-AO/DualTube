@@ -85,6 +85,8 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         if (label != null) {
             label.setText(headerItem.getName());
         }
+
+        net.umnia.dualtube.MenuItems.decorate(rootView, headerItem); // DUALTUBE: our icons and group line
     }
 
     @Override

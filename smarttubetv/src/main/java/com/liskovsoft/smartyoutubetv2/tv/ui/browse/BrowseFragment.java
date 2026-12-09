@@ -71,6 +71,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mSections = new HashMap<>();
         mHandler = new Handler();
+        net.umnia.dualtube.MenuItems.applyOfficialOrder(getContext()); // DUALTUBE: before sections load
         mBrowsePresenter = BrowsePresenter.instance(getContext());
         mBrowsePresenter.setView(this);
         mProgressBarManager = new ProgressBarManager();

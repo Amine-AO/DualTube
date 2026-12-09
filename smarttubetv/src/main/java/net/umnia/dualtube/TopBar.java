@@ -2,12 +2,14 @@ package net.umnia.dualtube;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -31,7 +33,6 @@ final class TopBar {
     private static final int LIGHT = Color.parseColor("#F1F1F1");
     private static final int DARK = Color.parseColor("#0F0F0F");
     private static final int HINT = Color.parseColor("#CCCCCC");
-    private static final int RED = Color.parseColor("#FF0033");
 
     private final ImageView mMic;
     private final TextView mPill;
@@ -140,15 +141,23 @@ final class TopBar {
     }
 
     /** With the menu open, the search bar makes room and the account shows its name. */
-    void setMenuOpen(boolean open, int shiftDp) {
-        Context context = mPill.getContext();
-        float shift = open ? dp(context, shiftDp) : 0;
-        mMic.setTranslationX(shift);
-        mPill.setTranslationX(shift);
+    void setMenuOpen(boolean open, float shift, int duration) {
+        for (View view : new View[] {mMic, mPill}) {
+            view.animate()
+                    .translationX(open ? shift : 0)
+                    .setDuration(duration)
+                    .setInterpolator(new LinearInterpolator());
+        }
 
         Account account = MediaServiceManager.instance().getSelectedAccount();
         mAccountName.setText(account != null ? account.getName() : null);
         mAccountName.setVisibility(open ? View.VISIBLE : View.GONE);
+    }
+
+    /** Shows the account name only left of [edge], while the menu unrolls. */
+    void clipAccountName(int edge) {
+        int start = ((FrameLayout.LayoutParams) mAccountName.getLayoutParams()).getMarginStart();
+        mAccountName.setClipBounds(edge < 0 ? null : new Rect(0, 0, Math.max(0, edge - start), mAccountName.getHeight()));
     }
 
     private static void makeFocusable(View view, Runnable paint) {
@@ -171,26 +180,22 @@ final class TopBar {
         pill.setTextColor(pill.isFocused() ? DARK : HINT);
     }
 
+    /** The official logo's look: a red play button and a tight condensed name. */
     private static View logo(Context context) {
         LinearLayout logo = new LinearLayout(context);
         logo.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView play = new TextView(context);
-        play.setText("▶︎"); // a plain triangle, not the emoji
-        play.setTextColor(Color.WHITE);
-        play.setTextSize(10);
-        play.setGravity(Gravity.CENTER);
-        play.setBackground(rounded(context, RED, 6));
-        logo.addView(play, new LinearLayout.LayoutParams(dp(context, 31), dp(context, 22)));
+        logo.addView(new PlayBadge(context), new LinearLayout.LayoutParams(dp(context, 31), dp(context, 22)));
 
         TextView name = new TextView(context);
         name.setText("DualTube");
         name.setTextColor(Color.WHITE);
         name.setTextSize(21);
         name.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        name.setLetterSpacing(-0.05f);
+        name.setIncludeFontPadding(false);
         LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        nameParams.setMarginStart(dp(context, 3));
+        nameParams.setMarginStart(dp(context, 4));
         logo.addView(name, nameParams);
 
         return logo;

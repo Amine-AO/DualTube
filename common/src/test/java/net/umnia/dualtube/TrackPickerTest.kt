@@ -53,10 +53,24 @@ class TrackPickerTest {
     }
 
     @Test
-    fun translatesFromTheSourceTrack() {
-        val source = Track("de", null, "https://yt/timedtext?lang=de")
+    fun asksForTheSameTranslationAsThePlayer() {
+        val manual = Track("en", null, "https://yt/timedtext?lang=en")
+        val auto = Track("en", "asr", "https://yt/timedtext?lang=en&kind=asr")
+        val players = Track("es", "asr", "https://yt/timedtext?lang=en&kind=asr&tlang=es")
 
-        assertEquals("https://yt/timedtext?lang=de&tlang=en", TrackPicker.translationUrl(source, "en"))
+        assertEquals(players.baseUrl, TrackPicker.translationUrl(listOf(manual, auto, players), manual, "es"))
+    }
+
+    @Test
+    fun translatesAChosenSourceOfAnotherLanguageItself() {
+        val chosen = Track("de", null, "https://yt/timedtext?lang=de")
+        val auto = Track("en", "asr", "https://yt/timedtext?lang=en&kind=asr")
+        val players = Track("es", "asr", "https://yt/timedtext?lang=en&kind=asr&tlang=es")
+
+        assertEquals(
+            "https://yt/timedtext?lang=de&tlang=es",
+            TrackPicker.translationUrl(listOf(chosen, auto, players), chosen, "es"),
+        )
     }
 
     @Test

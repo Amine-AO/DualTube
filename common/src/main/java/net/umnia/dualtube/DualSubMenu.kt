@@ -20,6 +20,11 @@ class DualSubMenu(
     fun appendEntry(dialog: AppDialogPresenter) {
         val title = context.getString(R.string.dualtube_title)
         dialog.appendSingleButton(UiOptionItem.from(title) { show(dialog, title) })
+        val diagnostics = context.getString(R.string.dualtube_diagnostics)
+        dialog.appendSingleButton(UiOptionItem.from(diagnostics) {
+            dialog.appendLongTextCategory(diagnostics, UiOptionItem.from(DualSubReport.text()))
+            dialog.showDialog(diagnostics)
+        })
     }
 
     private fun show(dialog: AppDialogPresenter, title: String) {

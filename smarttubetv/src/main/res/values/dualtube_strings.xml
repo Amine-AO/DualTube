@@ -29,5 +29,9 @@
     <string name="dualtube_panel_views">Views</string>
     <string name="dualtube_panel_comments">Comments</string>
     <string name="dualtube_panel_subscribed">Subscribed</string>
+    <string name="dualtube_watch_as_guest">Watch as guest</string>
+    <string name="dualtube_key_space">SPACE</string>
+    <string name="dualtube_key_clear">CLEAR</string>
+    <string name="dualtube_key_search">SEARCH</string>
     <string name="dualtube_panel_go_to_channel">Go to channel</string>
 </resources>

@@ -75,6 +75,18 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
             return;
         }
 
+        // DUALTUBE: the official app's full-screen picker, which lives in the TV module
+        android.content.Intent picker = new android.content.Intent()
+                .setClassName(getContext(), "net.umnia.dualtube.AccountPickerActivity");
+        if (!(getContext() instanceof android.app.Activity)) {
+            picker.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
+        if (picker.resolveActivity(getContext().getPackageManager()) != null) {
+            getContext().startActivity(picker);
+            unhold();
+            return;
+        }
+
         AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
 
         appendAccountSelection(accounts, icons, dialogPresenter);

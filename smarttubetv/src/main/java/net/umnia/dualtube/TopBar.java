@@ -221,7 +221,7 @@ final class TopBar {
     }
 
     /** The official logo's look: a red play button and a tight condensed name. */
-    private static View logo(Context context) {
+    static View logo(Context context) {
         LinearLayout logo = new LinearLayout(context);
         logo.setGravity(Gravity.CENTER_VERTICAL);
         logo.addView(new PlayBadge(context), new LinearLayout.LayoutParams(dp(context, 31), dp(context, 22)));

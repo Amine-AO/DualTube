@@ -83,6 +83,13 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         mCrashRestorer.persistVideo(outState, mSearchPresenter.getCurrentVideo());
     }
 
+    // DUALTUBE: the official app's search bar and keyboard
+    @Override
+    public void onViewCreated(@NonNull android.view.View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        net.umnia.dualtube.SearchScreen.install(view, this);
+    }
+
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);

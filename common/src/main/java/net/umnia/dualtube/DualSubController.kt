@@ -40,6 +40,8 @@ class DualSubController : BasePlayerController() {
 
     override fun onNewVideo(item: Video?) {
         if (item?.videoId != videoId) {
+            // The up arrow hides the translation; one slip shouldn't last for every video.
+            settings()?.showTranslation = true
             chosenSource = null
             tracks = emptyList()
             stop()
@@ -93,6 +95,7 @@ class DualSubController : BasePlayerController() {
             KeyEvent.KEYCODE_DPAD_RIGHT -> nextTarget(rows, player.positionMs)
             KeyEvent.KEYCODE_DPAD_UP -> {
                 settings.showTranslation = !settings.showTranslation
+                context?.let { MessageHelpers.showMessage(it, if (settings.showTranslation) "Translation shown" else "Translation hidden") }
                 render()
                 return true
             }

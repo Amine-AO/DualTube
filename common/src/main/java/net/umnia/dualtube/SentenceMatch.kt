@@ -87,7 +87,7 @@ private fun match(ours: List<CaptionLine>, theirs: List<CaptionLine>, startLag: 
         val ourLength = (i until i + ourCount).sumOf { ours[it].text.length }
         val theirLength = (j until j + theirCount).sumOf { theirs[it].text.length } * ratio
         val lengthCost = LENGTH_WEIGHT * Math.abs(theirLength - ourLength) / Math.sqrt(ourLength + theirLength + 1.0)
-        val split = if (ourCount + theirCount > 2) SPLIT else 0
+        val split = (if (ourCount + theirCount > 2) SPLIT else 0) + WIDE_PENALTY * maxOf(0, maxOf(ourCount, theirCount) - 2)
         // Past a few seconds apart, time says little: both tracks stretch lines over pauses, each its own way.
         return (minOf((startsApart + endsApart) / 2, TIME_CAP_MS) + lengthCost + split).toInt()
     }
@@ -167,11 +167,14 @@ private fun endsWithSentence(text: String): Boolean =
     text.trimEnd('"', '\'', ')', ']', '»', '“', '”').lastOrNull() in SENTENCE_END_CHARS
 
 private val SENTENCE_END_CHARS = setOf('.', '?', '!', '…', '。', '？', '！', '؟', '।')
-private val GROUPS = listOf(1 to 1, 1 to 2, 2 to 1)
+// Auto-generated captions hardly have sentence marks, so one of their "sentences" can be
+// several of the translation's: wide groups, at a price, so close pairings still win.
+private val GROUPS = listOf(1 to 1, 1 to 2, 2 to 1, 1 to 3, 1 to 4, 1 to 5, 1 to 6, 1 to 7, 1 to 8, 3 to 1, 4 to 1)
 private const val SLACK_MS = 1_000L // paired sentences overlap in time, give or take this
 private const val MAX_APART_MS = 20_000L
 private const val LAG_RANGE_MS = 60_000L // how far around a sentence its lag is measured
 private const val GAP = 6_000 // what leaving a sentence unpaired costs
 private const val SPLIT = 500
+private const val WIDE_PENALTY = 600
 private const val LENGTH_WEIGHT = 600.0
 private const val TIME_CAP_MS = 2_000L

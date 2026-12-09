@@ -74,6 +74,21 @@ class SentenceMatchTest {
     }
 
     @Test
+    fun coversALongUnpunctuatedSentenceWithAllTheTranslationsOfIt() {
+        // Auto-generated captions without sentence marks: one long "sentence" against three.
+        val ours = listOf(
+            CaptionLine(0, 12_000, "so the nest is quiet and mother and father embrace baby has its dinner every night is the same"),
+        )
+        val theirs = listOf(
+            CaptionLine(0, 4_000, "The nest is quiet and mother and father embrace."),
+            CaptionLine(4_000, 8_000, "Baby has its dinner."),
+            CaptionLine(8_000, 12_000, "Every night is the same."),
+        )
+
+        assertEquals(listOf(SentencePair(0..0, 0..2)), matchInOrder(ours, theirs))
+    }
+
+    @Test
     fun makesWholeSentences() {
         assertEquals(
             listOf("El nido está tranquilo y padre y madre se abrazan.", "El bebé tiene su cena.", "Cada noche es igual."),

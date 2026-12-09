@@ -24,16 +24,19 @@ fun decodeCaptions(data: ByteArray): List<CaptionLine> {
 }
 
 /**
- * One request per track per video, never retried: repeated requests are what got
- * the connection blocked before. Callers must not be on the main thread.
+ * Each answer is kept, so a track is asked for once per video. A call makes one request;
+ * retrying is the caller's choice. Callers must not be on the main thread.
  */
 class CaptionDownloader(context: Context) {
     private val network = ExoMediaSourceFactory(context.applicationContext)
     private val directory = File(context.cacheDir, "dualtube")
 
+    /** A track kept from an earlier run, or null. */
+    fun cached(cacheName: String): List<CaptionLine>? =
+        cacheFile(cacheName).takeIf { it.isFile }?.let { decodeCaptions(it.readBytes()) }
+
     fun load(url: String, cacheName: String): List<CaptionLine> {
-        val cached = cacheFile(cacheName)
-        if (cached.isFile) return decodeCaptions(cached.readBytes())
+        cached(cacheName)?.let { return it }
 
         val data = download(url)
         val lines = decodeCaptions(data) // decode before caching, so a bad response is never kept

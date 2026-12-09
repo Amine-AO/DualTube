@@ -106,6 +106,12 @@ class DualSubController : BasePlayerController() {
                 DualSubSettings(appContext).captionsOn = true
                 reload()
             },
+            onLayoutChanged = {
+                // Only how the lines look, so nothing is loaded or translated again.
+                DualSubSettings(appContext).captionsOn = true
+                overlay?.applySettings()
+                if (rows.isNotEmpty()) render()
+            },
         ).appendEntry(dialog)
     }
 
@@ -184,13 +190,15 @@ class DualSubController : BasePlayerController() {
             .flatMap { info ->
                 tracks = info.subtitles.orEmpty()
                 val source = chosenSource ?: TrackPicker.source(tracks, target)
-                RxHelper.fromCallable<LoadedCaptions> {
+                // Answers twice when the translation takes a while: original lines first.
+                RxHelper.create<LoadedCaptions> { emitter ->
                     val loaded = if (settings.enabled && source != null && !info.isLive) {
-                        loader.load(id, tracks, source, target)
+                        loader.load(id, tracks, source, target, emitter::isDisposed) { emitter.onNext(it) }
                     } else {
-                        null
+                        LoadedCaptions(emptyList())
                     }
-                    loaded ?: LoadedCaptions(emptyList())
+                    emitter.onNext(loaded)
+                    emitter.onComplete()
                 }
             }
             .subscribe(
@@ -204,6 +212,7 @@ class DualSubController : BasePlayerController() {
         ownLanguage = loaded.ownLanguage
         Log.d(TAG, "${rows.size} rows ${loaded.problem.orEmpty()}")
         loaded.problem?.let { report(it) }
+        handler.removeCallbacks(tick)
         if (rows.isNotEmpty()) handler.post(tick)
     }
 

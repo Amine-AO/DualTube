@@ -15,6 +15,7 @@ class DualSubMenu(
     private val chosenSource: MediaSubtitle?,
     private val onSourceChosen: (MediaSubtitle?) -> Unit,
     private val onChanged: () -> Unit,
+    private val onLayoutChanged: () -> Unit,
 ) {
     fun appendEntry(dialog: AppDialogPresenter) {
         val title = context.getString(R.string.dualtube_title)
@@ -29,24 +30,28 @@ class DualSubMenu(
         dialog.appendRadioCategory(context.getString(R.string.dualtube_video_language), sourceOptions())
         dialog.appendRadioCategory(context.getString(R.string.dualtube_text_size), sizeOptions())
         dialog.appendSingleSwitch(
-            toggle(R.string.dualtube_translation_on_top, settings.translationOnTop) { settings.translationOnTop = it },
+            toggle(R.string.dualtube_translation_on_top, settings.translationOnTop, onLayoutChanged) {
+                settings.translationOnTop = it
+            },
         )
         dialog.appendSingleSwitch(
-            toggle(R.string.dualtube_remote, settings.remoteControlsLines) { settings.remoteControlsLines = it },
+            toggle(R.string.dualtube_remote, settings.remoteControlsLines, onLayoutChanged) {
+                settings.remoteControlsLines = it
+            },
         )
         dialog.showDialog(title)
     }
 
-    private fun toggle(label: Int, checked: Boolean, store: (Boolean) -> Unit): OptionItem =
+    private fun toggle(label: Int, checked: Boolean, after: () -> Unit = onChanged, store: (Boolean) -> Unit): OptionItem =
         UiOptionItem.from(context.getString(label), { option ->
             store(option.isSelected)
-            onChanged()
+            after()
         }, checked)
 
-    private fun radio(label: String, checked: Boolean, select: () -> Unit): OptionItem =
+    private fun radio(label: String, checked: Boolean, after: () -> Unit = onChanged, select: () -> Unit): OptionItem =
         UiOptionItem.from(label, {
             select()
-            onChanged()
+            after()
         }, checked)
 
     private fun targetOptions(): List<OptionItem> {
@@ -68,7 +73,7 @@ class DualSubMenu(
 
     private fun sizeOptions(): List<OptionItem> =
         listOf(0.8f, 1f, 1.2f, 1.4f).map { scale ->
-            radio("${(scale * 100).toInt()}%", scale == settings.textScale) { settings.textScale = scale }
+            radio("${(scale * 100).toInt()}%", scale == settings.textScale, onLayoutChanged) { settings.textScale = scale }
         }
 
     companion object {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheckBox xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/checkbox"
+    android:layout_width="17dp"
+    android:layout_height="17dp"
+    android:background="@null"
+    android:button="@null"
+    android:foreground="@drawable/dualtube_panel_radio"
+    android:foregroundTint="@color/dualtube_panel_text"
+    android:duplicateParentState="true"
+    android:focusable="false"
+    android:clickable="false" />

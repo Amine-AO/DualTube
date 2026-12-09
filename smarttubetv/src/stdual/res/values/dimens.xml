@@ -24,4 +24,6 @@
     <dimen name="lb_playback_transport_progressbar_active_radius">8dp</dimen>
     <dimen name="lb_playback_transport_hero_thumbs_width">168dp</dimen>
     <dimen name="lb_playback_major_fade_translate_y">8dp</dimen>
+    <!-- Side panels are flat: no shadow beside the video. -->
+    <dimen name="lb_preference_decor_elevation">0dp</dimen>
 </resources>

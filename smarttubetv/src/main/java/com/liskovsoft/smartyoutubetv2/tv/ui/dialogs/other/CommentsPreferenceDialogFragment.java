@@ -86,7 +86,7 @@ public class CommentsPreferenceDialogFragment extends LeanbackPreferenceDialogFr
         }
 
         MessagesList messagesList = (MessagesList) view.findViewById(R.id.messagesList);
-        MessagesListAdapter<ChatItemMessage> adapter = new MessagesListAdapter<>(SENDER_ID, (imageView, url, payload) ->
+        MessagesListAdapter<ChatItemMessage> adapter = net.umnia.dualtube.CommentCards.adapter(view, SENDER_ID, (imageView, url, payload) -> // DUALTUBE
                 Glide.with(view.getContext())
                     .load(url)
                     .apply(ViewUtil.glideOptions())

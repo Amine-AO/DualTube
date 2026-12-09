@@ -67,6 +67,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         mEventListeners.add(new HQDialogController());
         mEventListeners.add(new ChatController());
         mEventListeners.add(new CommentsController());
+        mEventListeners.add(new net.umnia.dualtube.PanelData()); // DUALTUBE: for the side panels
     }
 
     public static PlaybackPresenter instance(Context context) {

@@ -50,11 +50,7 @@ class DualSubMenu(
         }, checked)
 
     private fun targetOptions(): List<OptionItem> {
-        val offered = TrackPicker.targets(tracks)
-        val ordered = offered.sortedBy { language ->
-            COMMON_LANGUAGES.indexOf(language.first).takeIf { it >= 0 } ?: COMMON_LANGUAGES.size
-        }
-        return ordered.map { (code, name) ->
+        return ordered(TrackPicker.targets(tracks)).map { (code, name) ->
             radio(name, code == settings.targetLanguage) { settings.targetLanguage = code }
         }
     }
@@ -75,7 +71,13 @@ class DualSubMenu(
             radio("${(scale * 100).toInt()}%", scale == settings.textScale) { settings.textScale = scale }
         }
 
-    private companion object {
-        val COMMON_LANGUAGES = listOf("en", "fr", "ar", "es", "de", "tr", "it", "pt", "ru", "uk", "pl", "zh-Hans")
+    companion object {
+        /** The common languages first, the rest as YouTube lists them. */
+        fun ordered(languages: List<Pair<String, String>>): List<Pair<String, String>> =
+            languages.sortedBy { language ->
+                COMMON_LANGUAGES.indexOf(language.first).takeIf { it >= 0 } ?: COMMON_LANGUAGES.size
+            }
+
+        private val COMMON_LANGUAGES = listOf("en", "fr", "ar", "es", "de", "tr", "it", "pt", "ru", "uk", "pl", "zh-Hans")
     }
 }

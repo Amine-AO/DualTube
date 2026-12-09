@@ -380,10 +380,6 @@ public abstract class BasePlayerController implements PlayerEventListener {
             return;
         }
 
-        AppDialogPresenter settingsPresenter = getAppDialogPresenter();
-
-        settingsPresenter.setOnStart(mFitVideoStart);
-
-        settingsPresenter.setOnFinish(mFitVideoFinish);
+        // DUALTUBE: net.umnia.dualtube.DialogFrame places the video, for every dialog over the player
     }
 }

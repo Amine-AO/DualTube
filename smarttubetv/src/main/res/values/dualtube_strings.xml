@@ -15,4 +15,19 @@
     <string name="dualtube_player_save">Save</string>
     <string name="dualtube_player_captions">Captions</string>
     <string name="dualtube_player_settings">Settings</string>
+    <string name="dualtube_panel_quality">Quality</string>
+    <string name="dualtube_panel_audio">Audio</string>
+    <string name="dualtube_panel_speed">Speed</string>
+    <string name="dualtube_panel_repeat">Repeat</string>
+    <string name="dualtube_panel_normal">Normal</string>
+    <string name="dualtube_panel_on">On</string>
+    <string name="dualtube_panel_off">Off</string>
+    <string name="dualtube_panel_auto">(auto-generated)</string>
+    <string name="dualtube_panel_translate">Translate to</string>
+    <string name="dualtube_panel_caption_style">Caption style and more</string>
+    <string name="dualtube_panel_likes">Likes</string>
+    <string name="dualtube_panel_views">Views</string>
+    <string name="dualtube_panel_comments">Comments</string>
+    <string name="dualtube_panel_subscribed">Subscribed</string>
+    <string name="dualtube_panel_go_to_channel">Go to channel</string>
 </resources>

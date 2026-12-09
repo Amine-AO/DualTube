@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The chosen one of a list has a tick, the others nothing. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:drawable="@drawable/dualtube_panel_tick" />
+    <item android:drawable="@android:color/transparent" />
+</selector>

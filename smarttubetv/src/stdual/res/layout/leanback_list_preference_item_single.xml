@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/container"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="27dp"
+    android:layout_marginEnd="27dp"
+    android:layout_marginBottom="6dp"
+    android:minHeight="48dp"
+    android:background="@drawable/dualtube_panel_row"
+    android:clickable="true"
+    android:focusable="true"
+    android:descendantFocusability="blocksDescendants"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingEnd="13dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:duplicateParentState="true"
+        android:orientation="vertical">
+        <TextView
+            android:id="@android:id/title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:duplicateParentState="true"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/dualtube_panel_text"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <RadioButton
+        android:id="@+id/button"
+        android:layout_width="17dp"
+        android:layout_height="17dp"
+        android:layout_marginStart="10dp"
+        android:background="@null"
+        android:button="@null"
+        android:foreground="@drawable/dualtube_panel_radio"
+        android:foregroundTint="@color/dualtube_panel_text"
+        android:duplicateParentState="true"
+        android:focusable="false"
+        android:clickable="false" />
+</LinearLayout>

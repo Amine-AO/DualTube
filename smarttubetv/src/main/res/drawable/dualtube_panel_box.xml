@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sized and rounded as the official app's box. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="17dp"
+    android:height="17dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4,2.5 H20 Q21.5,2.5 21.5,4 V20 Q21.5,21.5 20,21.5 H4 Q2.5,21.5 2.5,20 V4 Q2.5,2.5 4,2.5 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.2" />
+</vector>

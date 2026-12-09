@@ -123,6 +123,7 @@ public class AppPreferenceManager {
                 item.onSelect(true);
                 return true;
             });
+            net.umnia.dualtube.PanelDecor.apply(preference, item); // DUALTUBE
 
             result = preference;
         }
@@ -143,6 +144,7 @@ public class AppPreferenceManager {
                 item.onSelect((boolean) newValue);
                 return true;
             });
+            net.umnia.dualtube.PanelDecor.apply(preference, item); // DUALTUBE
 
             result = preference;
         }

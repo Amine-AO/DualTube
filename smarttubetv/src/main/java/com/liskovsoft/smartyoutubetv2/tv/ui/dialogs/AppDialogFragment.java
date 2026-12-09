@@ -133,6 +133,7 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         mIsTransparent = stackIsEmpty ? isTransparent : mIsTransparent;
         mIsOverlay = isOverlay;
         mId = id;
+        net.umnia.dualtube.DialogFrame.show(getActivity(), mIsTransparent || isOverlay); // DUALTUBE
 
         if (isExpandable && categories != null && categories.size() == 1) {
             OptionCategory category = categories.get(0);
@@ -317,6 +318,7 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         @Override
         public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
             View view = super.onCreateView(inflater, container, savedInstanceState);
+            net.umnia.dualtube.PanelDecor.refresh(); // DUALTUBE
 
             if (mIsTransparent && view != null) {
                 // Enable transparent shadow outline on parent (R.id.settings_preference_fragment_container)

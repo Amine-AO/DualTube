@@ -134,12 +134,22 @@ public class ButtonRow extends FrameLayout {
 
         bind(mChannel, R.id.action_channel);
         bind(mDescription, R.id.action_info);
+        // These two open the official app's panels; holding does what SmartTube's button does.
+        mChannel.setOnClickListener(v -> openPanel(R.id.action_channel));
+        mDescription.setOnClickListener(v -> openPanel(R.id.action_info));
         bind(mLike, R.id.action_thumbs_up);
         bind(mDislike, R.id.action_thumbs_down);
         bind(mComments, R.id.action_chat);
         bind(mSave, R.id.action_playlist_add);
         bind(mCaptions, R.id.lb_control_closed_captioning);
         // A press switches the subtitles on and off; holding still opens the captions menu.
+        mCaptions.setOnLongClickListener(v -> {
+            VideoPlayerGlue glue = glue();
+            if (glue != null) {
+                CaptionsPanel.show(getContext(), glue);
+            }
+            return true;
+        });
         mCaptions.setOnClickListener(v -> {
             VideoPlayerGlue glue = glue();
             if (dualLines().toggleCaptions()) {
@@ -244,6 +254,20 @@ public class ButtonRow extends FrameLayout {
         }
     }
 
+    private void openPanel(int actionId) {
+        VideoPlayerGlue glue = glue();
+        if (glue == null) {
+            return;
+        }
+
+        boolean shown = actionId == R.id.action_info
+                ? InfoPanel.description(getContext(), glue, this::subscribe)
+                : InfoPanel.channel(getContext(), glue, this::subscribe);
+        if (!shown) {
+            glue.onActionClicked(glue.getAction(actionId)); // says why, or does its own thing
+        }
+    }
+
     private void bind(Button button, int actionId) {
         button.setOnClickListener(v -> {
             VideoPlayerGlue glue = glue();
@@ -289,22 +313,7 @@ public class ButtonRow extends FrameLayout {
         collectOthers(others, glue.getControlsRow().getPrimaryActionsAdapter());
         collectOthers(others, glue.getControlsRow().getSecondaryActionsAdapter());
 
-        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
-        for (Action action : others) {
-            dialog.appendSingleButton(UiOptionItem.from(action.getLabel1(), option -> {
-                int id = (int) action.getId();
-                if (id == R.id.action_video_speed || id == R.id.action_repeat) {
-                    glue.onActionLongClicked(action); // the long press is the one with the list
-                    return;
-                }
-                if (id != R.id.lb_control_high_quality && id != R.id.action_playback_queue
-                        && id != R.id.action_video_zoom && id != R.id.action_seek_interval) {
-                    dialog.closeDialog(); // these act on the player itself
-                }
-                glue.onActionClicked(action);
-            }));
-        }
-        dialog.showDialog(getContext().getString(R.string.dualtube_player_settings));
+        SettingsPanel.show(getContext(), glue, others);
     }
 
     private static void collectOthers(List<Action> others, ObjectAdapter adapter) {

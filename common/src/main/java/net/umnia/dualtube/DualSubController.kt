@@ -203,13 +203,10 @@ class DualSubController : BasePlayerController() {
             .flatMap { info ->
                 tracks = info.subtitles.orEmpty()
                 val source = chosenSource ?: TrackPicker.source(tracks, target)
-                val client = info.clientInfo?.clientName
-                val proof = info.poToken?.takeIf { it.isNotEmpty() && client != null }?.let { RequestProof(it, client!!) }
-                DualSubReport.step("Token from YouTube's player: ${if (proof != null) "made (client ${proof.client})" else "none made"}")
                 // Answers twice when the translation takes a while: original lines first.
                 RxHelper.create<LoadedCaptions> { emitter ->
                     val loaded = if (settings.enabled && source != null && !info.isLive) {
-                        loader.load(id, tracks, source, target, proof, emitter::isDisposed) { emitter.onNext(it) }
+                        loader.load(id, tracks, source, target, emitter::isDisposed) { emitter.onNext(it) }
                     } else {
                         LoadedCaptions(emptyList())
                     }

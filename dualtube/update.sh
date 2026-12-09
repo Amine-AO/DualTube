@@ -64,5 +64,5 @@ apk="$(ls -t smarttubetv/build/outputs/apk/stdual/release/*armeabi-v7a.apk | hea
 echo
 echo "Done: $PWD/$apk"
 echo "To install on the TV (closes DualTube if it is open):"
-echo "  adb connect 192.168.178.25:5555"
-echo "  adb -s 192.168.178.25:5555 install -r \"$PWD/$apk\""
+echo "  adb connect <tv-ip>:5555"
+echo "  adb -s <tv-ip>:5555 install -r \"$PWD/$apk\""

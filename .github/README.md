@@ -69,6 +69,36 @@ I redesigned the screens to look and feel like the official YouTube app on TV:
 - This is a personal project, tested on one TV (Android 12). It may well behave differently
   on yours.
 
+## Limitations, and the trouble with translations
+
+Getting the second line is the hard part of this project, and it isn't fully solved. Here
+is what I ran into, so you know what to expect.
+
+- **YouTube turns translation requests down.** Asking YouTube to translate a video's
+  subtitles on the TV often gets "too many requests" (HTTP 429) for minutes at a time.
+  SmartTube's own player gets the same answer. The same request from a desktop browser
+  goes through, and I haven't found out why. Sending the token YouTube's player makes
+  didn't change it, so I took that out again.
+- **Videos with YouTube's auto-dub are the happy case.** For those, YouTube already has a
+  ready-made track per language, and it loads at once and isn't turned down. That's why
+  such videos feel instant. Many large channels have auto-dubs by now, but not all.
+- **Everything else leans on Google's free web translator.** DualTube asks it after a few
+  seconds if YouTube still says no. It's an unofficial, unlisted service: it can refuse
+  too, change or disappear without notice, and its wording differs from YouTube's.
+- **Pairing a dub with the original isn't perfect.** A dub is timed to the dubbed voice,
+  so its lines drift and break in other places than the original's. DualTube pairs the two
+  sentence by sentence, in order, only where their times overlap. On the video I checked in
+  20 languages, about two thirds of sentences pair one to one and the rest pair as two
+  to one. Every sentence with a number matched its translation. Short, fast back-and-forth
+  talk can still end up a line off for a few seconds. I stopped at "good enough to learn
+  from"; it won't be perfect in every language.
+- **Not covered:** live streams, and videos with no captions at all.
+- **Tested on one TV** (Android 12, 32-bit) and mostly a couple of videos. Reports of how
+  it does elsewhere are welcome.
+
+If a translation is slow or missing, Captions → "Dual subtitles: what happened" lists what
+was tried for the current video and what came back.
+
 ## SmartTube, and please support it
 
 DualTube is a fork of **[SmartTube](https://github.com/yuliskov/SmartTube)** by

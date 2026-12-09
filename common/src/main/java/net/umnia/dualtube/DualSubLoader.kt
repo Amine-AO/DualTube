@@ -11,9 +11,6 @@ import java.io.IOException
  */
 class LoadedCaptions(val rows: List<Row>, val problem: String? = null, val ownLanguage: Boolean = false)
 
-/** The token YouTube's player makes for this video, and the client it was made for. */
-class RequestProof(val token: String, val client: String)
-
 /** After a "too many requests" answer, leave that service alone for a while. */
 private class Cooldown {
     private var until = 0L
@@ -44,7 +41,6 @@ class DualSubLoader(private val downloader: CaptionDownloader) {
         tracks: List<MediaSubtitle>,
         source: MediaSubtitle,
         target: String,
-        proof: RequestProof?,
         cancelled: () -> Boolean,
         early: (LoadedCaptions) -> Unit,
     ): LoadedCaptions {
@@ -88,7 +84,7 @@ class DualSubLoader(private val downloader: CaptionDownloader) {
             if (google.problem == null) early(google)
         }
         val translated = fromHuman(tracks, videoId, target)
-            ?: fromYouTube(tracks, source, youTubeName, target, proof, cancelled, showGoogleMeanwhile)
+            ?: fromYouTube(tracks, source, youTubeName, target, cancelled, showGoogleMeanwhile)
         if (translated != null) return LoadedCaptions(buildRows(original, translated, automatic))
 
         stopIf(cancelled)
@@ -132,20 +128,17 @@ class DualSubLoader(private val downloader: CaptionDownloader) {
         source: MediaSubtitle,
         cacheName: String,
         target: String,
-        proof: RequestProof?,
         cancelled: () -> Boolean,
         whileWaiting: () -> Unit,
     ): List<CaptionLine>? {
-        val plain = TrackPicker.translationUrl(tracks, source, target)
-        if (plain == null) {
+        val url = TrackPicker.translationUrl(tracks, source, target)
+        if (url == null) {
             DualSubReport.step("No YouTube translation address for $target")
             return null
         }
-        val url = if (proof != null && "pot=" !in plain) "$plain&pot=${proof.token}&c=${proof.client}" else plain
         val asked = url.substringAfter('?').split('&').filter { it.substringBefore('=') in setOf("lang", "kind", "tlang", "c") }
         Log.d(TAG, "asking for $asked")
-        val client = asked.firstOrNull { it.startsWith("c=") }?.substringAfter('=') ?: "unknown"
-        DualSubReport.step("Asking YouTube for the translation (client $client, token ${if ("pot=" in url) "sent" else "not sent"})")
+        DualSubReport.step("Asking YouTube for the translation")
         var attempts = 0
         var waitingShown = false
         val startedAt = System.currentTimeMillis()

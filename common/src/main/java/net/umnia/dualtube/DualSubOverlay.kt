@@ -88,7 +88,7 @@ class DualSubOverlay(val activity: Activity, private val settings: DualSubSettin
         const val ORIGINAL_SP = 24f
         const val TRANSLATION_SP = 20f
         const val BOTTOM_DP = 28
-        const val RAISED_DP = 220
+        const val RAISED_DP = 300 // above a two-line video title
         val TRANSLATION_COLOR = Color.parseColor("#FFE98A")
         val BACKGROUND_COLOR = Color.parseColor("#B3000000")
     }

@@ -3,6 +3,7 @@ package net.umnia.dualtube
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
+import android.view.View
 import androidx.fragment.app.Fragment
 import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle
 import com.liskovsoft.sharedutils.helpers.MessageHelpers
@@ -54,11 +55,25 @@ class DualSubController : BasePlayerController() {
         overlay = null
     }
 
+    /**
+     * With the arrows busy moving between lines, skipping by seconds is on the timeline,
+     * so the controls open there. SmartTube can leave the selector on the last button used.
+     */
+    override fun onControlsShown(shown: Boolean) {
+        if (shown && controlsLines()) handler.post { focusTimeline() }
+    }
+
     override fun onKeyDown(keyCode: Int): Boolean {
         val player = player ?: return false
         val settings = settings() ?: return false
         // Only while the controls are hidden; otherwise the arrows move between buttons.
-        if (rows.isEmpty() || !settings.remoteControlsLines || player.isOverlayShown) return false
+        if (!controlsLines() || player.isOverlayShown) return false
+
+        // Just open: SmartTube would also pass this key on and move past the timeline.
+        if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+            player.showControls(true)
+            return true
+        }
 
         val target = when (keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT -> replayTarget(rows, player.positionMs)
@@ -139,7 +154,9 @@ class DualSubController : BasePlayerController() {
         val overlay = overlay() ?: return
         // SmartTube turns its subtitles back on after dialogs close, so keep hiding them.
         player.showSubtitles(false)
-        val row = if (player.isInPIPMode) null else visibleRow(rows, player.positionMs)
+        // Hidden while browsing suggestions, where they would cover the thumbnails.
+        val hidden = player.isInPIPMode || player.isSuggestionsShown
+        val row = if (hidden) null else visibleRow(rows, player.positionMs)
         overlay.show(row, raised = player.isOverlayShown)
     }
 
@@ -152,6 +169,16 @@ class DualSubController : BasePlayerController() {
     }
 
     private fun settings(): DualSubSettings? = context?.let { DualSubSettings(it) }
+
+    private fun controlsLines(): Boolean = rows.isNotEmpty() && settings()?.remoteControlsLines == true
+
+    private fun focusTimeline() {
+        if (player?.isSuggestionsShown != false) return
+        val activity = (player as? Fragment)?.activity ?: return
+        // Leanback's view, looked up by name because this module can't see its ids.
+        val id = activity.resources.getIdentifier("playback_progress", "id", activity.packageName)
+        activity.findViewById<View>(id)?.requestFocus()
+    }
 
     private fun report(message: String) {
         Log.e(TAG, message)

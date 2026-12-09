@@ -2,10 +2,6 @@
 
 YouTube on the TV with two subtitle lines, for learning a language while you watch.
 
-![English subtitles with the Spanish translation above them](screenshots/subtitles.jpg)
-
-<sub>The video picture doesn't show up in TV screen captures, so the background is black.</sub>
-
 ## Why I made this
 
 YouTube is full of language the way people really speak it: documentaries, news, street

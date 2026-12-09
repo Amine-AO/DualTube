@@ -199,6 +199,8 @@ public class PlayerUIController extends BasePlayerController {
 
         AppDialogPresenter settingsPresenter = getAppDialogPresenter();
 
+        getController(net.umnia.dualtube.DualSubController.class).appendMenuEntry(settingsPresenter); // DUALTUBE
+
         settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesOrigCategoryTitle, optionItem -> {
             List<FormatItem> subtitleFormats = getPlayer().getSubtitleFormats();
             List<FormatItem> subtitleOrigFormats = Helpers.filter(subtitleFormats,

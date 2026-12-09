@@ -117,6 +117,11 @@ public class ExoMediaSourceFactory {
         return mediaSources[0]; // item with max resolution
     }
 
+    // DUALTUBE: caption downloads must look exactly like the player's own requests
+    public DataSource createCaptionDataSource() {
+        return buildDataSourceFactory(false).createDataSource();
+    }
+
     /**
      * Returns a new DataSource factory.
      *

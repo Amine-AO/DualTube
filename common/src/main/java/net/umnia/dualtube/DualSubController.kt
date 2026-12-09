@@ -1,0 +1,166 @@
+package net.umnia.dualtube
+
+import android.os.Handler
+import android.os.Looper
+import android.view.KeyEvent
+import androidx.fragment.app.Fragment
+import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle
+import com.liskovsoft.sharedutils.helpers.MessageHelpers
+import com.liskovsoft.sharedutils.mylogger.Log
+import com.liskovsoft.sharedutils.rx.RxHelper
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
+import io.reactivex.disposables.Disposable
+
+class DualSubController : BasePlayerController() {
+    private val handler = Handler(Looper.getMainLooper())
+    private var work: Disposable? = null
+    private var overlay: DualSubOverlay? = null
+    private var videoId: String? = null
+    private var tracks: List<MediaSubtitle> = emptyList()
+    private var chosenSource: MediaSubtitle? = null
+    private var rows: List<Row> = emptyList()
+
+    private val tick = object : Runnable {
+        override fun run() {
+            render()
+            handler.postDelayed(this, TICK_MS)
+        }
+    }
+
+    override fun onNewVideo(item: Video?) {
+        if (item?.videoId != videoId) {
+            chosenSource = null
+            tracks = emptyList()
+            stop()
+        }
+    }
+
+    override fun onVideoLoaded(item: Video?) {
+        if (isEmbedPlayer) return // muted previews on the home screen
+        videoId = item?.videoId
+        reload()
+    }
+
+    override fun onEngineReleased() {
+        stop()
+    }
+
+    override fun onViewDestroyed() {
+        stop()
+        overlay?.remove()
+        overlay = null
+    }
+
+    override fun onKeyDown(keyCode: Int): Boolean {
+        val player = player ?: return false
+        val settings = settings() ?: return false
+        // Only while the controls are hidden; otherwise the arrows move between buttons.
+        if (rows.isEmpty() || !settings.remoteControlsLines || player.isOverlayShown) return false
+
+        val target = when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> replayTarget(rows, player.positionMs)
+            KeyEvent.KEYCODE_DPAD_RIGHT -> nextTarget(rows, player.positionMs)
+            KeyEvent.KEYCODE_DPAD_UP -> {
+                settings.showTranslation = !settings.showTranslation
+                render()
+                return true
+            }
+            else -> null
+        } ?: return false
+
+        player.positionMs = target + SEEK_NUDGE_MS
+        render()
+        return true
+    }
+
+    /** Called from SmartTube's captions menu. */
+    fun appendMenuEntry(dialog: AppDialogPresenter) {
+        val appContext = context ?: return
+        DualSubMenu(
+            appContext,
+            DualSubSettings(appContext),
+            tracks,
+            chosenSource,
+            onSourceChosen = { chosenSource = it },
+            onChanged = { reload() },
+        ).appendEntry(dialog)
+    }
+
+    private fun reload() {
+        val id = videoId ?: return
+        val appContext = context ?: return
+        val settings = DualSubSettings(appContext)
+        val loader = DualSubLoader(CaptionDownloader(appContext))
+        val target = settings.targetLanguage
+        stop()
+        overlay?.applySettings()
+
+        work = YouTubeServiceManager.instance().mediaItemService.getFormatInfoObserve(id)
+            .flatMap { info ->
+                tracks = info.subtitles.orEmpty()
+                val source = chosenSource ?: TrackPicker.source(tracks, target)
+                RxHelper.fromCallable<LoadedCaptions> {
+                    val loaded = if (settings.enabled && source != null && !info.isLive) {
+                        loader.load(id, tracks, source, target)
+                    } else {
+                        null
+                    }
+                    loaded ?: LoadedCaptions(emptyList())
+                }
+            }
+            .subscribe(
+                { loaded -> start(loaded) },
+                { error -> report("captions failed: ${error.message}") },
+            )
+    }
+
+    private fun start(loaded: LoadedCaptions) {
+        rows = loaded.rows
+        Log.d(TAG, "${rows.size} rows ${loaded.problem.orEmpty()}")
+        loaded.problem?.let { report(it) }
+        if (rows.isNotEmpty()) handler.post(tick)
+    }
+
+    /** Stops showing and gives SmartTube's own subtitles back. */
+    private fun stop() {
+        work?.dispose() // drops a result that belongs to the previous video
+        handler.removeCallbacks(tick)
+        val wasShowing = rows.isNotEmpty()
+        rows = emptyList()
+        overlay?.show(null, raised = false)
+        if (wasShowing) player?.showSubtitles(true)
+    }
+
+    private fun render() {
+        val player = player ?: return
+        val overlay = overlay() ?: return
+        // SmartTube turns its subtitles back on after dialogs close, so keep hiding them.
+        player.showSubtitles(false)
+        val row = if (player.isInPIPMode) null else visibleRow(rows, player.positionMs)
+        overlay.show(row, raised = player.isOverlayShown)
+    }
+
+    private fun overlay(): DualSubOverlay? {
+        val activity = (player as? Fragment)?.activity ?: return null
+        val current = overlay
+        if (current != null && current.activity === activity) return current
+        current?.remove()
+        return DualSubOverlay(activity, DualSubSettings(activity)).also { overlay = it }
+    }
+
+    private fun settings(): DualSubSettings? = context?.let { DualSubSettings(it) }
+
+    private fun report(message: String) {
+        Log.e(TAG, message)
+        context?.let { MessageHelpers.showLongMessage(it, "Dual subtitles: $message") }
+    }
+
+    private companion object {
+        const val TAG = "DualSub"
+        const val TICK_MS = 100L
+        const val SEEK_NUDGE_MS = 10L
+    }
+}

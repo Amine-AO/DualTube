@@ -55,6 +55,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         super(context);
 
         // NOTE: position matters!!!
+        mEventListeners.add(new net.umnia.dualtube.DualSubController()); // DUALTUBE: first, to see remote keys first
         mEventListeners.add(new VideoStateController());
         mEventListeners.add(new SuggestionsController());
         mEventListeners.add(new VideoLoaderController());
